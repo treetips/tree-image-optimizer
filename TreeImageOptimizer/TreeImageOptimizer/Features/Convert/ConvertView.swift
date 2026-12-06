@@ -171,7 +171,7 @@ struct ConvertView: View {
                             // Why not minHeight か: 行高の更新に合わせて Table の高さが
                             // 変わると、外側の ScrollView と制約の再計算が連鎖して
                             // 「Update Constraints in Window」のループで落ちるため、
-                            // 結果表の高さを固定する（ADR 0075）。
+                            // 結果表の高さを固定する。
                             .frame(height: 360)
                         }
                         .padding(.vertical, 4)
@@ -241,7 +241,7 @@ struct ConvertView: View {
     }
 }
 
-/// 実行中だけ表示する一時停止・キャンセルの操作（ADR 0054）。
+/// 実行中だけ表示する一時停止・キャンセルの操作。
 /// 一時停止は区切りで効くため、押した直後も実行中のバッチは終わるまで進む。
 private struct ConvertRunControlsView: View {
     var jobStore: ConvertJobStore
@@ -290,7 +290,7 @@ private struct ConvertRunControlsView: View {
     }
 }
 
-/// 実行結果メッセージと、失敗のみ再実行のボタン（ADR 0066）。
+/// 実行結果メッセージと、失敗のみ再実行のボタン。
 /// `ConvertView` 本体の行数制限（type_body_length）を守るため分離する。
 private struct ConvertResultSummary: View {
     var jobStore: ConvertJobStore
@@ -307,7 +307,7 @@ private struct ConvertResultSummary: View {
                 .appFont(.body)
                 .foregroundStyle(.secondary)
         }
-        // 実行中でなく失敗行があるときのみ表示する（ADR 0066）。
+        // 実行中でなく失敗行があるときのみ表示する。
         if jobStore.canRetryFailed {
             GlassCTAButton(
                 title: t("c.retryFailed"), disabled: false, systemImage: "arrow.clockwise"

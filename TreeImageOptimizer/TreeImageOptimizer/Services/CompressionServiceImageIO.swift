@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// JPEG/PNG の ImageIO 生成と EXIF 引き継ぎ（ADR 0070）。
+/// JPEG/PNG の ImageIO 生成と EXIF 引き継ぎ。
 /// `CompressionService` 本体の行数・ファイル行数の制限を守るため extension に分離する。
 extension CompressionService {
     func compressJpeg(
@@ -87,7 +87,7 @@ extension CompressionService {
         }
     }
 
-    /// 元画像のメタデータ木（EXIF・XMP・IPTC・GPS）を読み出す（ADR 0070）。
+    /// 元画像のメタデータ木（EXIF・XMP・IPTC・GPS）を読み出す。
     /// ICC は含まれない。画像属性（寸法・色深度）も渡さない。
     private static func metadata(of url: URL?) -> CGImageMetadata? {
         guard let url else { return nil }

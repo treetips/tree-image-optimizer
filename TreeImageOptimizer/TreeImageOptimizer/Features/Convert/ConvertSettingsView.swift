@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 一括変換の最適化設定。
 /// モードタブを設定カードのガラス面の先頭に置き、直下の「拡大」「圧縮」が
-/// そのモードの対象であることを示す（ADR 0049）。
+/// そのモードの対象であることを示す。
 /// モードの特徴はモード名を見出しにした開閉パネルで示し、縦の長さを抑える。
 struct ConvertSettingsView: View {
     @Bindable var viewModel: ConvertViewModel

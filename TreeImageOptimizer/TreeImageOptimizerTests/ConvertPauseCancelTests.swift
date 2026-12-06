@@ -3,7 +3,7 @@ import Testing
 
 @testable import TreeImageOptimizer
 
-/// 一括変換の一時停止・キャンセルの回帰テスト（ADR 0054）。
+/// 一括変換の一時停止・キャンセルの回帰テスト。
 /// 停止中に新しい作業を配らず、キャンセルでワーカーが終わることを確かめる。
 @Suite("ConvertPauseCancel")
 struct ConvertPauseCancelTests {

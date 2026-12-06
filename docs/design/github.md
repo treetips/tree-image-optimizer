@@ -11,20 +11,32 @@ Git の操作に関するルールは [Git運用ルール](./git.md) を参照�
 ## PR運用
 
 - PRタイトルも Conventional Commits 形式を推奨する（例: `feat: 変換結果のサマリーを固定表示`）。
-- PRタイトルの type 接頭辞から `.github/workflows/label-pr.yml` がラベルを自動付与する。接頭辞を正しく付ける。
-- PRのラベルはリリースノートの自動分類（`.github/release.yml`）に利用されるため、適切なラベルを付与する。
+- PRラベルはリリースノートの自動分類（`.github/release.yml`）に使います。
+- ラベルはPRタイトルのConventional Commits接頭辞から `.github/workflows/label-pr.yml` が自動付与します。`main`向けPRのオープン時（`opened`）に付けられ、タイトルを変更したとき（`edited`）や再オープンしたときも、いったん外して付け直されます。接頭辞が無い場合はラベルを付けず、リリースノートでは「その他」に分類されます。
+
+| 接頭辞                                                                  | ラベル          | リリースノートの分類                   |
+| ----------------------------------------------------------------------- | --------------- | -------------------------------------- |
+| `feat`                                                                  | `feature`       | ✨ 新機能 (Features)                   |
+| `fix`                                                                   | `fix`           | 🐛 バグ修正 (Bug Fixes)                |
+| `perf`                                                                  | `performance`   | ⚡ パフォーマンス・改善 (Improvements) |
+| `refactor`                                                              | `improvement`   | ⚡ パフォーマンス・改善 (Improvements) |
+| `docs`                                                                  | `documentation` | 📝 ドキュメント (Documentation)        |
+| `build` / `chore` / `ci`（scopeが`deps`または`dependencies`の場合のみ） | `dependencies`  | 📦 依存パッケージ更新 (Dependencies)   |
+| Dependabot形式（タイトルが`Bump `で始まる場合）                         | `dependencies`  | 📦 依存パッケージ更新 (Dependencies)   |
+| その他・接頭辞なし                                                      | 付与しない      | 🔧 その他 (Other Changes)              |
+
 - PR作成前に [コードレビュー](./code-review.md) を実施する。対象はSwift関連のみで、ドキュメントは不要。
 
 ## リリースタグ
 
 - アプリ本体のタグは `vMajor.Minor.Patch` 形式（例: `v0.1.0`）とし、通常リリースとして公開する。
-- ツールは `tools-latest` の事前リリースとして公開する。アプリの「Latest」を隠さないため、必ず事前リリースを維持する。
+- ツールは `tools-latest` の事前リリースとして公開します。
 - アプリのタグはReleaseワークフロー（`workflow_dispatch`）、ツールのAssetsはRelease Toolsワークフロー（`schedule`と`workflow_dispatch`）で公開する。
   リリース手順の全体は [リリースフロー](./release-flow.md) を参照する。
 
 ## スタックプルリクエスト
 
-- [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) を使った方が効率が良い場合は使う。
+- 必要に応じて [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) を使います。
 
 ## プルリクエストは自分でマージする
 

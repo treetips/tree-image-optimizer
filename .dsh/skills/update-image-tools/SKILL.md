@@ -165,7 +165,7 @@ Real-CUGAN を差し替えるときは、`tools/realcugan` を丸ごと消さず
 
 ## 5. ビルドが要る2つは、承認後に手順を示して止める
 
-`libjxl` の macOS 版は上流が配布していない。現行の `cjxl` は Homebrew の dylib を `@loader_path` に固めたもので、依存の解決方法は ADR 0017 が定めている。`libavif` は公開アセットに SVT-AV1 が入らないため、ADR 0037 のとおり自前でビルドする。
+`libjxl` の macOS 版は上流が配布していない。現行の `cjxl` は Homebrew の dylib を `@loader_path` に固めたもので、依存の解決方法は `docs/design/feature/initial-data.md` に定めている。`libavif` は公開アセットに SVT-AV1 が入らないため、同ドキュメントのとおり自前でビルドする。
 
 ### libjxl
 
@@ -195,7 +195,7 @@ cp build/avifenc tools/libavif/bin/macos/avifenc
 
 `avifenc --version` に `aom` と `svt` の両方が出ること、`-c aom` と `-c svt` の両方でエンコードできること、`otool -L` がシステムライブラリだけを指すこと（静的リンク）を確認する。
 
-ビルドは10分以上かかるうえ失敗もしやすい。承認が無いまま着手しない。ビルド方式や入手元を変える場合は、`docs/adr/INDEX.md` を確認したうえで ADR を追加する。単なるバージョン更新なら ADR は要らない。ビルドで差し替えた場合も、`.version` と `AppInfo` の更新、6章の検証まで同じように行う。
+ビルドは10分以上かかるうえ失敗もしやすい。承認が無いまま着手しない。ビルド方式や入手元を変える場合は、ローカルの `docs/adr/` に ADR を追加する（実装完了後に `docs/design/` へ移行して削除する）。単なるバージョン更新なら ADR は要らない。ビルドで差し替えた場合も、`.version` と `AppInfo` の更新、6章の検証まで同じように行う。
 
 ## 6. 検証する
 
