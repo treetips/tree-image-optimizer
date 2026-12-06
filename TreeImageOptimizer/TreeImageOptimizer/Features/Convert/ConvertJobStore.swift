@@ -8,7 +8,7 @@ import Foundation
 @MainActor
 final class ConvertJobStore {
     var isRunning: Bool = false
-    /// 一時停止中か。停止しても処理枠や進捗は保持する（ADR 0054）。
+    /// 一時停止中か。停止しても処理枠や進捗は保持する。
     var isPaused: Bool = false
     /// キャンセルを受け付けて、ワーカーの終了を待っている状態か。
     var isCancelling: Bool = false
@@ -20,7 +20,7 @@ final class ConvertJobStore {
     var resultMessage: String = ""
 
     /// 残り時間の概算（分）。完了件数と経過時間から1件あたりの所要時間を出して残件数を掛ける。
-    /// 完了がまだ無い、または全件終わっている場合は nil（ADR 0067）。
+    /// 完了がまだ無い、または全件終わっている場合は nil。
     var estimatedRemainingMinutes: Double? {
         Self.estimatedRemainingMinutes(
             elapsed: elapsedMinutes, completed: completedCount, total: rows.count)
@@ -33,16 +33,16 @@ final class ConvertJobStore {
     }
 
     private var completedCount: Int = 0
-    /// 実行中・再実行で、ファイルindex→行indexを対応付ける写像（ADR 0066）。
+    /// 実行中・再実行で、ファイルindex→行indexを対応付ける写像。
     private var indexMap: [Int] = []
-    /// 直近の実行で使った設定。失敗のみ再実行で再利用する（ADR 0066）。
+    /// 直近の実行で使った設定。失敗のみ再実行で再利用する。
     private var lastConfig: ConvertConfig?
-    /// 直近の実行で使った出力先。失敗のみ再実行で再利用する（ADR 0066）。
+    /// 直近の実行で使った出力先。失敗のみ再実行で再利用する。
     private var lastOutputDirectory: URL?
     private var runTask: Task<Void, Never>?
     /// 実行中の停止・再開・キャンセルをワーカーへ伝える共有状態。
     private var control: RunControl?
-    /// 一時停止していた合計時間。実行時間の表示から除く（ADR 0054）。
+    /// 一時停止していた合計時間。実行時間の表示から除く。
     private var pausedTotal: TimeInterval = 0
     /// 現在の一時停止が始まった時刻。停止中でなければnil。
     private var pausedStartedAt: Date?
@@ -110,7 +110,7 @@ final class ConvertJobStore {
         }
     }
 
-    /// 実行を一時停止する。実行中のプロセスは完了させ、次のバッチから止める（ADR 0054）。
+    /// 実行を一時停止する。実行中のプロセスは完了させ、次のバッチから止める。
     func pause() {
         guard isRunning, !isPaused, !isCancelling else { return }
         isPaused = true
@@ -128,7 +128,7 @@ final class ConvertJobStore {
         Task { await control?.resume() }
     }
 
-    /// 実行をキャンセルする。変換済みの出力は残し、未完了の行はキャンセルとして表示する（ADR 0054）。
+    /// 実行をキャンセルする。変換済みの出力は残し、未完了の行はキャンセルとして表示する。
     func cancel() {
         guard isRunning, !isCancelling else { return }
         isCancelling = true
@@ -138,7 +138,7 @@ final class ConvertJobStore {
         let runTask = self.runTask
         // Why not control のフラグを立てるだけか: 実行中の子プロセスを止めるのは
         // ProcessRunner の withTaskCancellationHandler であり、タスクをキャンセルしないと
-        // upscayl / Real-CUGAN が終わるまで待たされる（ADR 0054）。
+        // upscayl / Real-CUGAN が終わるまで待たされる。
         // Why not 先にタスクをキャンセルするか: CancellationError が control のフラグより先に
         // 飛ぶと、ワーカーがそれを通常の失敗として数えてしまうため。
         Task {
@@ -148,7 +148,7 @@ final class ConvertJobStore {
     }
 
     /// オーケストレータを起動して完了まで駆動する。新規実行と失敗のみ再実行の両方から呼ぶ。
-    /// `rowIndices` はオーケストレータのファイルindexを行indexへ写像する（ADR 0066）。
+    /// `rowIndices` はオーケストレータのファイルindexを行indexへ写像する。
     private func run(
         files: [URL], config: ConvertConfig, outputDirectory: URL,
         rowIndices: [Int], control: RunControl
@@ -194,7 +194,7 @@ final class ConvertJobStore {
 
     /// 結果を集計して表示用のメッセージを作る。キャンセル時は完了通知もサウンドも出さない。
     /// 件数は行の状態から再集計する。再実行は表の一部だけを更新するため、
-    /// オーケストレータの戻り値（再実行した件数）をそのまま全体件数に当てない（ADR 0066）。
+    /// オーケストレータの戻り値（再実行した件数）をそのまま全体件数に当てない。
     private func finish(control: RunControl) async {
         let language = (try? store.load(maxParallel: maxParallel).settings.language) ?? ""
         if await control.isCancelled {
@@ -257,15 +257,15 @@ final class ConvertJobStore {
     }
 }
 
-/// 結果表の状態分類・集計と、失敗のみ再実行（ADR 0054 / ADR 0066）。
+/// 結果表の状態分類・集計と、失敗のみ再実行。
 /// クラス本体の行数制限（type_body_length）を守るためextensionに分離する。
 extension ConvertJobStore {
-    /// 失敗のみ再実行が可能か。実行中でなく、失敗行が1件以上あること（ADR 0066）。
+    /// 失敗のみ再実行が可能か。実行中でなく、失敗行が1件以上あること。
     var canRetryFailed: Bool {
         !isRunning && rows.contains { Self.isFailure($0) }
     }
 
-    /// 失敗したファイルだけを同じ設定・出力先で再実行する（ADR 0066）。
+    /// 失敗したファイルだけを同じ設定・出力先で再実行する。
     /// 成功済みの行は残し、失敗行だけを待機中へ戻して処理する。
     func retryFailed() {
         guard canRetryFailed else { return }
@@ -350,7 +350,7 @@ extension ConvertJobStore {
             || row.upscale == .failure || row.compress == .failure
     }
 
-    /// オーケストレータのファイルindexを、現在の結果表の行indexへ写像する（ADR 0066）。
+    /// オーケストレータのファイルindexを、現在の結果表の行indexへ写像する。
     /// 範囲外なら nil。通常の新規実行では indexMap が恒等写像になるため同じ値が返る。
     private func rowIndex(for fileIndex: Int) -> Int? {
         guard indexMap.indices.contains(fileIndex), rows.indices.contains(indexMap[fileIndex]) else {

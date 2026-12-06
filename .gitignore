@@ -75,3 +75,6 @@ lib/l10n/generated/
 # 自前で管理するスキルだけを対象に戻す。
 /.dsh/*
 !/.dsh/skills/
+
+# ADR（ローカルでのみ管理する。実装完了後にdocs/designへ移行して削除する）
+/docs/adr/

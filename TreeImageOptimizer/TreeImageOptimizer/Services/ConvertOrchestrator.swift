@@ -12,7 +12,7 @@ struct ConvertConfig: Sendable {
     var engine: UpscaleEngine = .upscayl
     /// Real-CUGAN選択時のモデル。`model` はエンジン側のID（`models-se/...`）を持つ。
     var realCuganModel: RealCUGANModel?
-    /// 固定最適化 / 自動最適化（ADR 0049）。
+    /// 固定最適化 / 自動最適化。
     var mode: ConvertMode = .fixed
     /// 自動モードのコンテンツ種別。
     var contentType: ContentType = .anime
@@ -49,16 +49,16 @@ struct StageWorkers: Sendable, Equatable {
 /// Flutter版 `ConvertViewModel._processParallel/_processFile` に対応する。
 ///
 /// アップスケール（GPUバウンド）と圧縮（CPUバウンド）を別々のワーカー群で動かし、
-/// キューでつなぐ。片方が終わるのを待たずにもう片方が次々と処理できる（ADR 0034）。
-/// アップスケールはディレクトリ一括実行でプロセス起動の固定費を抑える（ADR 0035）。
-/// 処理枠（並列数）は出力が完了したファイルだけが返す（ADR 0038）。
+/// キューでつなぐ。片方が終わるのを待たずにもう片方が次々と処理できる。
+/// アップスケールはディレクトリ一括実行でプロセス起動の固定費を抑える。
+/// 処理枠（並列数）は出力が完了したファイルだけが返す。
 struct ConvertOrchestrator: Sendable {
     /// 1プロセスでまとめてアップスケールするファイル数。
     /// 大きくするほど起動固定費は減るが、後段の圧縮が動き出すまでの待ち時間が増える。
     static let upscaleBatchSize = 4
 
     /// 一覧表の上から処理しつつ、同じ倍率をまとめるために先読みする件数。
-    /// 大きくするほどプロセス起動回数は減るが、表の順序から外れる幅が広がる（ADR 0053）。
+    /// 大きくするほどプロセス起動回数は減るが、表の順序から外れる幅が広がる。
     static let upscaleLookahead = 8
 
     let upscale: UpscaleService
@@ -85,7 +85,7 @@ struct ConvertOrchestrator: Sendable {
     }
 
     /// 同一の倍率・縮小先で処理できるファイルをまとめる。
-    /// アップスケーラは1プロセス1倍率のため、バッチが倍率をまたがないようにする（ADR 0049）。
+    /// アップスケーラは1プロセス1倍率のため、バッチが倍率をまたがないようにする。
     static func upscaleGroups(
         files: [URL],
         plans: [FilePlan],
@@ -198,12 +198,12 @@ struct ConvertOrchestrator: Sendable {
         let groups = Self.upscaleGroups(files: files, plans: plans, config: config, paths: paths)
         let upscaleWorkers = min(workers.upscale, max(1, groups.count), files.count)
         let compressionWorkers = min(workers.compression, files.count)
-        // エンコーダの総スレッド数は並列数ぶん。それをワーカー数で割って各プロセスに配る（ADR 0039）。
+        // エンコーダの総スレッド数は並列数ぶん。それをワーカー数で割って各プロセスに配る。
         let encoderThreads = CompressionService.encoderThreads(
             parallelCount: config.parallelCount, workers: compressionWorkers)
 
-        // 処理枠は並列数ぶん。出力が完了したファイルだけが枠を返す（ADR 0038）。
-        // 自動モードでも一覧表の上から開始し、先読みの範囲で同じ倍率をまとめる（ADR 0053）。
+        // 処理枠は並列数ぶん。出力が完了したファイルだけが枠を返す。
+        // 自動モードでも一覧表の上から開始し、先読みの範囲で同じ倍率をまとめる。
         let scheduler = BatchScheduler(
             groups: groups, batchSize: Self.upscaleBatchSize, capacity: config.parallelCount,
             lookahead: Self.upscaleLookahead, control: control)
@@ -218,7 +218,7 @@ struct ConvertOrchestrator: Sendable {
             config: config, encoderThreads: encoderThreads, outputDirectory: outputDirectory,
             paths: paths, control: control, onOutcome: trackedOutcome)
 
-        // キャンセル時は待機中のワーカーを起こして終了させる（ADR 0054）。
+        // キャンセル時は待機中のワーカーを起こして終了させる。
         // Why not ここでポーリングするか: キャンセルの反映が周期ぶん遅れ、起床も無駄になる。
         // `RunControl` がキャンセルの待機者を起こすため、通知は1回で届く。
         let cancelMonitor = Self.cancelMonitor(
@@ -226,7 +226,7 @@ struct ConvertOrchestrator: Sendable {
 
         // アップスケール群が終わったらキューを閉じ、圧縮群を排水する。
         // Why not 非構造化 Task で起動するか: 親のキャンセルが伝わらず、キャンセルしても
-        // 実行中の upscayl / Real-CUGAN が終わるまで待たされてしまう（ADR 0054）。
+        // 実行中の upscayl / Real-CUGAN が終わるまで待たされてしまう。
         async let upscaleCounts = runUpscaleWorkers(
             count: upscaleWorkers, scheduler: scheduler, context: upscaleContext, queue: queue)
         var total = await runCompressionWorkers(
@@ -280,11 +280,11 @@ struct ConvertOrchestrator: Sendable {
 
     /// キャンセルを監視して、待機中のワーカーを起こす。
     /// Why not 各ワーカーへ直接伝えるか: スケジューラの空き枠待ちとキューの取り出し待ちは
-    /// continuationで止まっており、状態を変えるだけでは起きない（ADR 0054）。
+    /// continuationで止まっており、状態を変えるだけでは起きない。
     /// Why not 一定周期でキャンセルをポーリングするか: 起床のたびにCPUを使い、
     /// 反映も周期ぶん遅れる。`waitUntilCancelled()` なら起床はキャンセルの1回だけで、
     /// 監視役が周期を決めなくてよい。awaitから戻ったあとは `isCancelled` を
-    /// 読み直してから後始末する（ADR 0052）。
+    /// 読み直してから後始末する。
     private static func cancelMonitor(
         control: RunControl, scheduler: BatchScheduler, queue: UpscaledQueue
     ) -> Task<Void, Never> {

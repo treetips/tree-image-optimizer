@@ -465,7 +465,7 @@ extension ToolInstaller {
         var request = URLRequest(url: url)
         request.timeoutInterval = 300
         // Why not ローカルキャッシュを使わないか: 再試行時に途中まで壊れたレスポンスを
-        // 再利用しないよう、常に上流から取り直す（ADR 0051と同じ方針）。
+        // 再利用しないよう、常に上流から取り直す。
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await URLSession.shared.data(for: request)
         let statusCode = (response as? HTTPURLResponse)?.statusCode
@@ -510,7 +510,7 @@ extension ToolInstaller {
     /// 取得したアーカイブが期待SHA-256と一致するか検証する。
     /// - Why not 期待値なしで落とすか: ハッシュ未設定の環境では検証不能であり、
     ///   ダウンロード自体を止めるより警告を残して続ける方が復旧しやすいため。
-    ///   改ざん検証の担保は期待値が設定されていることが前提になる（ADR 0057）。
+    ///   改ざん検証の担保は期待値が設定されていることが前提になる。
     func verifyArchive(data: Data, expected: String?, name: String) throws {
         guard let expected, !expected.isEmpty else {
             AppLogger.shared.warning(

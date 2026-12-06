@@ -11,7 +11,7 @@ struct BatchSettings: Codable, Equatable {
     var parallelCount: Int
     var inputFolderPath: String?
     var outputFolderPath: String?
-    /// 固定最適化 / 自動最適化（ADR 0049）。
+    /// 固定最適化 / 自動最適化。
     var mode: String = ConvertMode.fixed.rawValue
     /// 自動モードのコンテンツ種別。
     var contentType: String = ContentType.anime.rawValue
@@ -31,7 +31,7 @@ struct BatchSettings: Codable, Equatable {
     var showSuccess: Bool = true
     /// 実行結果の表の絞り込み（失敗）。
     var showFailure: Bool = true
-    /// 実行結果の表の絞り込み（キャンセル）。ADR 0054 で追加。
+    /// 実行結果の表の絞り込み（キャンセル）。
     var showCancelled: Bool = true
     /// モードの特徴コールアウトの展開状態。固定・自動で共用する。
     var modeNoteExpanded: Bool = true

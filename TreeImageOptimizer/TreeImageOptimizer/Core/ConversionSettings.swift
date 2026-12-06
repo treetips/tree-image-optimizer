@@ -43,7 +43,7 @@ final class ConversionSettings {
     var quality: Double = 80 {
         didSet { persist() }
     }
-    /// 固定最適化 / 自動最適化（ADR 0049）。かんたん画面は固定のみ。
+    /// 固定最適化 / 自動最適化。かんたん画面は固定のみ。
     var mode: ConvertMode = .fixed {
         didSet { persist() }
     }

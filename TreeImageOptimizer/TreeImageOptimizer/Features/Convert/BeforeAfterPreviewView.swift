@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 変換前後の画像をスライダーで比較するビュー（ADR 0071）。
+/// 変換前後の画像をスライダーで比較するビュー。
 /// 前後の画像はアスペクト比を保ったまま同じ表示サイズに揃え、区切り線で「前 → 後」を切り替える。
 struct BeforeAfterPreviewView: View {
     let beforePath: String
@@ -83,7 +83,7 @@ struct ComparisonRequest: Sendable {
     var missingMessage: String
 }
 
-/// 結果表のプレビューセル。クリックで比較ウインドウを別に開く（ADR 0071）。
+/// 結果表のプレビューセル。クリックで比較ウインドウを別に開く。
 /// 出力が完了していない間は「後」が無いため無効化する。
 /// Why not 絵文字（🔍）を使うか: 絵文字は色を変えられず、クリック可能になったことが
 /// 視認しづらいため、SF Symbol にして有効時にテーマ色で強調する。
@@ -91,8 +91,7 @@ struct ComparisonRequest: Sendable {
 /// Why not ホバーで拡大するアニメーションや Button を使うか: `Table` の行はセルの中身の
 /// 理想サイズから行高を決める。アニメーション・押下状態・フォーカス・ツールチップは
 /// 行高の再計算を誘発し、ウィンドウの制約更新が「Update Constraints in Window」の
-/// 上限を超えてクラッシュするため、固定サイズの画像とタップジェスチャに絞っている
-/// （ADR 0075）。
+/// 上限を超えてクラッシュするため、固定サイズの画像とタップジェスチャに絞っている。
 struct ConvertPreviewCell: View {
     let beforePath: String
     let afterPath: String
@@ -125,7 +124,7 @@ struct ConvertPreviewCell: View {
         guard isEnabled else { return }
         // Why not その場で開くか: Table の行更新中に新しい NSWindow を生成すると、
         // AppKit の制約更新が再入して同じループを誘発するため、次のメインアクター
-        // ジョブで開く（ADR 0075）。
+        // ジョブで開く。
         let request = ComparisonRequest(
             beforePath: beforePath, afterPath: afterPath, title: title,
             beforeLabel: beforeLabel, afterLabel: afterLabel,
@@ -176,7 +175,7 @@ final class PreviewWindow: NSWindow {
     }
 }
 
-/// 比較ウインドウの生成と保持。閉じたら参照を外して破棄できるようにする（ADR 0071）。
+/// 比較ウインドウの生成と保持。閉じたら参照を外して破棄できるようにする。
 /// Why not シートを使うか: 壁紙サイズ（5K等）の画像はシート内の小さい領域へ縮小され、
 /// アップスケール済みの「後」がジャギーに見える。別ウインドウで大きく表示するため。
 /// Why not メインアクター隔離を外すか: 生成・破棄・辞書更新はすべてメインスレッドで行うため、

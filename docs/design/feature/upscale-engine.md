@@ -49,6 +49,7 @@ realcugan-ncnn-vulkan \
 - 実行前に、対象モデルの `.param` と `.bin` が揃っていることを確認する。
   欠けていても終了コード0で黒画像を出力する組み合わせがあるため。
 - 実行後に、出力ファイルの存在・サイズ・入力の `${SCALE}` 倍の寸法を検証する。
+- 入力の総フレーム数が1でなければ検証の失敗として落とす。アニメーション入力を黙って通さない。
 
 ### 未配置時
 
@@ -70,12 +71,10 @@ Real-CUGANは必須ツールのため、`realcugan-ncnn-vulkan` が無い場合�
 - シンボリックリンクは `upscayl-bin` のディレクトリ走査で無視されるため使わない。
 - プロセスの終了コードだけでなく、出力ファイルごとに存在と寸法を検証する。
 
-詳細は [ADR 0035](../../adr/0035-upscale-directory-batch.md) を参照する。
-
 ## 配布
 
 `tools/realcugan` は次の構成で `tools/` に置き、Releaseではツール単位のZIPとして
-配布する（[ADR 0064](../../adr/0064-separate-tools-distribution/0064-separate-tools-distribution.md)）。
+配布する。
 
 ```text
 tools/realcugan/

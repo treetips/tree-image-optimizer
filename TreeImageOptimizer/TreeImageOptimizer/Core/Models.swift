@@ -61,12 +61,12 @@ enum OptimizeType: String, Hashable, Identifiable, CaseIterable {
 
 /// AVIFエンコーダの種別。
 /// Why not `String` で `"aom"` / `"svt"` を持つか: タイポが実行時まで検出されず、
-/// 値を見て別のパラメータ表を選ぶ分岐（`codec == "svt"`）が生まれていたため。ADR 0061。
+/// 値を見て別のパラメータ表を選ぶ分岐（`codec == "svt"`）が生まれていたため。
 enum AvifCodec: String, Hashable, Sendable, Equatable {
     case aom
     case svt
 
-    /// SVT-AV1 は 4:2:0 しか受け付けないため、使えるクロマサブサンプリングが決まる（ADR 0037）。
+    /// SVT-AV1 は 4:2:0 しか受け付けないため、使えるクロマサブサンプリングが決まる。
     var supportsYuv444: Bool {
         switch self {
         case .aom: return true
@@ -77,7 +77,7 @@ enum AvifCodec: String, Hashable, Sendable, Equatable {
 
 /// AVIF のエンコーダ設定。
 /// codec と advanced を1つに持つことで、呼び出し側が codec の値を見て
-/// 別の表を引き直す分岐を書かずに済む（ADR 0061）。
+/// 別の表を引き直す分岐を書かずに済む。
 struct AvifParameters: Sendable, Equatable {
     var codec: AvifCodec
     var speed: Int
@@ -95,7 +95,7 @@ struct AvifParameters: Sendable, Equatable {
 
 /// 最適化種別ごとの圧縮パラメータ。
 /// Why not 種別→値の辞書を項目ごとに持つか: 1種別を追加・変更するのに8〜11か所の
-/// 修正が必要で、表の対応が崩れても気づけなかったため。ADR 0061 で1テーブルに集約した。
+/// 修正が必要で、表の対応が崩れても気づけなかったため、1テーブルに集約した。
 struct OptimizeTypeParameters: Sendable, Equatable {
     var jpegQuality: Int
     var pngQuality: Int
@@ -109,7 +109,7 @@ struct OptimizeTypeParameters: Sendable, Equatable {
 /// 画質プリセットごとのエンコーダ調整値。
 /// Why not `QualityPreset` に計算プロパティを3本並べるか: プリセット間の対応
 /// （JPEG XL effort / AVIF speed / WebP method）が離れた場所に散らばり、
-/// 自動モードの1プリセットを調整するのに3か所を見比べる必要があったため。ADR 0061。
+/// 自動モードの1プリセットを調整するのに3か所を見比べる必要があったため。
 struct QualityPresetParameters: Sendable, Equatable {
     var jxlEffort: Int
     /// AVIF の `--speed`。数値が大きいほど高速・低画質。
@@ -119,7 +119,7 @@ struct QualityPresetParameters: Sendable, Equatable {
 }
 
 /// 変換モード。`fixed` は従来どおり全ファイル共通の設定で変換し、
-/// `auto` は画像ごとに目標解像度と圧縮品質を決める（ADR 0049）。
+/// `auto` は画像ごとに目標解像度と圧縮品質を決める。
 enum ConvertMode: String, Hashable, Identifiable, CaseIterable, Sendable {
     case fixed
     case auto
@@ -296,7 +296,7 @@ enum ProcessStatus: String, Hashable, CaseIterable {
     case running
     case success
     case failure
-    /// 実行中にユーザーがキャンセルした段階（ADR 0054）。
+    /// 実行中にユーザーがキャンセルした段階。
     case cancelled
 
     func label(language: String) -> String {

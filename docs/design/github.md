@@ -13,6 +13,19 @@ Git の操作に関するルールは [Git運用ルール](./git.md) を参照�
 - PRタイトルも Conventional Commits 形式を推奨する（例: `feat: 変換結果のサマリーを固定表示`）。
 - PRタイトルの type 接頭辞から `.github/workflows/label-pr.yml` がラベルを自動付与する。接頭辞を正しく付ける。
 - PRのラベルはリリースノートの自動分類（`.github/release.yml`）に利用されるため、適切なラベルを付与する。
+- ラベルはPRタイトルのConventional Commits接頭辞から `.github/workflows/label-pr.yml` が自動付与します。`main`向けPRのオープン時（`opened`）に付けられ、タイトルを変更したとき（`edited`）や再オープンしたときも、いったん外して付け直されます。接頭辞が無い場合はラベルを付けず、リリースノートでは「その他」に分類されます。
+
+| 接頭辞                                                                  | ラベル          | リリースノートの分類                   |
+| ----------------------------------------------------------------------- | --------------- | -------------------------------------- |
+| `feat`                                                                  | `feature`       | ✨ 新機能 (Features)                   |
+| `fix`                                                                   | `fix`           | 🐛 バグ修正 (Bug Fixes)                |
+| `perf`                                                                  | `performance`   | ⚡ パフォーマンス・改善 (Improvements) |
+| `refactor`                                                              | `improvement`   | ⚡ パフォーマンス・改善 (Improvements) |
+| `docs`                                                                  | `documentation` | 📝 ドキュメント (Documentation)        |
+| `build` / `chore` / `ci`（scopeが`deps`または`dependencies`の場合のみ） | `dependencies`  | 📦 依存パッケージ更新 (Dependencies)   |
+| Dependabot形式（タイトルが`Bump `で始まる場合）                         | `dependencies`  | 📦 依存パッケージ更新 (Dependencies)   |
+| その他・接頭辞なし                                                      | 付与しない      | 🔧 その他 (Other Changes)              |
+
 - PR作成前に [コードレビュー](./code-review.md) を実施する。対象はSwift関連のみで、ドキュメントは不要。
 
 ## リリースタグ

@@ -64,7 +64,7 @@ private final class ProcessExecutionState: @unchecked Sendable {
 
 /// 外部コマンドを実行する。Flutter版 `ProcessService` に対応する。
 /// 終了コードが0以外の場合は `AppError.processFailed` を投げる。
-/// 実行中にタスクがキャンセルされたら子プロセスを終了し、`CancellationError` を投げる（ADR 0054）。
+/// 実行中にタスクがキャンセルされたら子プロセスを終了し、`CancellationError` を投げる。
 struct ProcessRunner: Sendable {
     func run(
         _ executable: String,

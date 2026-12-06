@@ -63,7 +63,7 @@
 1. 7ツールの上流最新バージョンを解決する。GitHub Releasesを参照する6ツールに加え、libwebpはGoogle Storageの配布一覧から最新版を選ぶ。
 2. 既存の `tools-latest` とバージョン・必須資産・Release状態・asset digestを比較する。
 3. 変更がなければbuildとpublishをスキップし、ジョブサマリーに「変更なし」を記録して正常終了する。API障害や不正なmanifestを更新なしとして扱わない。
-4. 更新がある場合だけ、Git LFSを取得し、解決済みバージョンで変更されたツールを取得する。libjxlとlibavifはADR 0056・ADR 0037の構成でソースビルドする。現行版の再公開時は、リポジトリ内バイナリがmacOS 26.0以下に対応していれば再利用する。
+4. 更新がある場合だけ、Git LFSを取得し、解決済みバージョンで変更されたツールを取得する。libjxlとlibavifは [初期データ](./feature/initial-data.md) の構成でソースビルドする（ビルド手順は `tools/fetch-tools-release.sh`）。現行版の再公開時は、リポジトリ内バイナリがmacOS 26.0以下に対応していれば再利用する。
 5. `tools/build-tools-release.sh` が変更されたツールだけZIP化し、変更されないツールは公開中manifestのchecksumを引き継ぐ。ZIPの日時・権限・エントリ順・圧縮方式を固定する。
 6. ZIPのルートはツール名ディレクトリとし、クライアントの展開規則を変えない。
 7. Git LFSポインタや空のバイナリ・モデル・dylibを実体と誤認しないことを確認する。
@@ -89,7 +89,7 @@
 - libavif: [AOMediaCodec/libavif の Releases](https://github.com/AOMediaCodec/libavif/releases)
 - libwebp: [Google Storage の libwebp 配布一覧](https://storage.googleapis.com/downloads.webmproject.org/releases/webp/index.html)
 
-macOS用assetがあるツールはそのassetを使う。libjxlとlibavifはソースビルドが必要なため、それぞれADR 0056とADR 0037の構成を維持する。
+macOS用assetがあるツールはそのassetを使う。libjxlとlibavifはソースビルドが必要なため、[初期データ](./feature/initial-data.md) のビルド構成を維持する（手順は `tools/fetch-tools-release.sh`）。
 
 ## アプリRelease
 

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Why not 各ワーカーが個別に停止フラグを持つか: 一時停止もキャンセルも画面の1操作で
 /// 全ワーカーへ同じタイミングで伝わる必要があり、状態を1か所に置かないと
-/// 「一部のワーカーだけ止まっている」中間状態が生まれる（ADR 0054）。
+/// 「一部のワーカーだけ止まっている」中間状態が生まれる。
 actor RunControl {
     private var paused = false
     private var cancelled = false
@@ -53,7 +53,7 @@ actor RunControl {
     func waitUntilCancelled() async {
         if cancelled { return }
         await withTaskCancellationHandler {
-            // actorはawaitで再入するため、再開後もフラグを読み直す（ADR 0052）。
+            // actorはawaitで再入するため、再開後もフラグを読み直す。
             while !cancelled, !Task.isCancelled {
                 await withCheckedContinuation { cancelWaiters.append($0) }
             }
@@ -121,7 +121,7 @@ actor UpscaledQueue {
         while true {
             // 残りが無く受付も閉じているなら、停止中でもワーカーを終わらせる。
             // Why not 停止解除を待つか: 最後の1件を処理している間に停止し、その間に
-            // アップスケール群が終わると、再開するまでジョブが完了表示へ到達しない（ADR 0054）。
+            // アップスケール群が終わると、再開するまでジョブが完了表示へ到達しない。
             if items.isEmpty, finished { return nil }
             await control.waitWhilePaused()
             if await control.isCancelled { return nil }
@@ -137,7 +137,7 @@ actor UpscaledQueue {
             guard let received else { return nil }
             // 停止中に届いた分は先頭へ戻し、再開後に取り出す。
             // Why not そのまま処理するか: 一時停止中に次のファイルが進むと、
-            // 止めたはずの処理が動き続けて見えるため（ADR 0054）。
+            // 止めたはずの処理が動き続けて見えるため。
             if await control.isPaused {
                 items.insert(received, at: 0)
                 continue
@@ -157,7 +157,7 @@ actor UpscaledQueue {
 /// 次に処理するファイル範囲を配る。処理枠（並列数）を超えないようにする。
 ///
 /// スロットは `release` で返す。アップスケールの完了では返さないため、
-/// 「1ファイルの出力が終わるまで次のファイルを開始しない」が守られる（ADR 0038）。
+/// 「1ファイルの出力が終わるまで次のファイルを開始しない」が守られる。
 actor FileBatcher {
     private let count: Int
     private let batchSize: Int
@@ -209,18 +209,18 @@ struct UpscaledItem: Sendable {
     var outputName: String
     /// ファイルごとの圧縮品質。自動モードでは入力BPPで補正されている。
     var quality: Int
-    /// 元画像のパス。EXIF・ICC の保持に使う（ADR 0070）。
+    /// 元画像のパス。EXIF・ICC の保持に使う。
     var source: URL
 }
 
 /// 倍率・縮小先のグループをまたがないようにバッチを配る。
-/// 処理枠（並列数）の考え方は `FileBatcher` と同じで、出力完了で枠を返す（ADR 0038）。
+/// 処理枠（並列数）の考え方は `FileBatcher` と同じで、出力完了で枠を返す。
 ///
 /// Why not `FileBatcher` を拡張するか: あちらは連番の範囲を配るため、
-/// バッチが異なる倍率をまたいでしまい、1プロセス1倍率の制約を守れない（ADR 0049）。
+/// バッチが異なる倍率をまたいでしまい、1プロセス1倍率の制約を守れない。
 /// 一覧表の最も上にある未処理ファイルから順にバッチを開始し、先読み `lookahead` 件以内に
-/// ある同じグループのファイルをまとめる。飛び越しは最大 `lookahead` 行に収まる（ADR 0053）。
-/// 一時停止中は新しいバッチを配らず、キャンセル後は `nil` を返してワーカーを終わらせる（ADR 0054）。
+/// ある同じグループのファイルをまとめる。飛び越しは最大 `lookahead` 行に収まる。
+/// 一時停止中は新しいバッチを配らず、キャンセル後は `nil` を返してワーカーを終わらせる。
 actor BatchScheduler {
     private struct Entry: Sendable {
         var fileIndex: Int

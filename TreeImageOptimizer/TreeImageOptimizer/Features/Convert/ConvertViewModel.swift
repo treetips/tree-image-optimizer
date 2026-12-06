@@ -24,7 +24,7 @@ final class ConvertViewModel {
     var targetFilter: TargetFilter = .sevenDays {
         didSet { saveBatchFields() }
     }
-    /// 実行結果の表の絞り込み。次回起動時に復元する（ADR 0041）。
+    /// 実行結果の表の絞り込み。次回起動時に復元する。
     var showWaiting: Bool = true {
         didSet { saveBatchFields() }
     }
@@ -37,7 +37,7 @@ final class ConvertViewModel {
     var showFailure: Bool = true {
         didSet { saveBatchFields() }
     }
-    /// 実行結果の表の絞り込み（キャンセル）。ADR 0054 で追加。
+    /// 実行結果の表の絞り込み（キャンセル）。
     var showCancelled: Bool = true {
         didSet { saveBatchFields() }
     }

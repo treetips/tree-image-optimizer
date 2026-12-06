@@ -6,11 +6,11 @@ enum TargetFiles {
     /// `gif` とアニメーション形式を含めない根拠: 外部アップスケーラ（`upscayl-bin` /
     /// `realcugan-ncnn-vulkan`）はアニメーションをマルチフレームとして扱わず、
     /// 先頭フレームだけを静止画として読み出す。出力検証（`UpscaleService.postVerify`）
-    /// も静止画1フレームを前提にしているため、ここで対象外にして前提を保つ（ADR 0063）。
-    /// `heic` / `heif` / `avif` は静止画として受け付け、パイプライン直前でPNGへデコードする（ADR 0069）。
+    /// も静止画1フレームを前提にしているため、ここで対象外にして前提を保つ。
+    /// `heic` / `heif` / `avif` は静止画として受け付け、パイプライン直前でPNGへデコードする。
     static let supportedExtensions = ["jpg", "jpeg", "png", "webp", "heic", "heif", "avif"]
 
-    /// 外部ツールが直接読めないため、中間PNGへのデコードが必要か（ADR 0069）。
+    /// 外部ツールが直接読めないため、中間PNGへのデコードが必要か。
     static func needsDecodeToPNG(_ url: URL) -> Bool {
         ["heic", "heif", "avif"].contains(url.pathExtension.lowercased())
     }

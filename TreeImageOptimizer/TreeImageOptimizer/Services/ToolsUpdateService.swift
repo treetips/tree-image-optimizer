@@ -1,6 +1,6 @@
 import Foundation
 
-/// ツール単位 ZIP の差分更新を行う。ADR 0064 で分離した tools 配布の実行側。
+/// ツール単位 ZIP の差分更新を行う。
 ///
 /// `tools-info.json` の取得・差分判定は `ToolsInfoStore` が担い、ここでは
 /// 判定で挙がった各ツールの download → SHA-256 検証 → 展開 → 配置 →
@@ -79,7 +79,7 @@ struct ToolsUpdateService: Sendable {
             try await install(tool: tool)
             // ツール単位で記録へ反映・保存する。途中で失敗してもここまでの
             // 確定分は次回起動で差分判定され、未完了のツールだけが再度更新
-            // 対象になる（ADR 0064）。
+            // 対象になる。
             updated.tools[tool.name] = tool.version
             try store.saveInstalled(updated)
             onProgress(Double(index + 1) / total, tool.name)

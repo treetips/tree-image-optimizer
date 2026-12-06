@@ -75,8 +75,7 @@ struct CompressionService: Sendable {
     // MARK: - Tables
 
     /// 最適化種別ごとのパラメータ。値は実測で決めたもので、`OptimizeType` の追加は
-    /// この1か所だけで済む（ADR 0061）。
-    /// AVIF の値の根拠は ADR 0037（エンコーダ振り分け）と ADR 0040（速度とクオリティ）。
+    /// この1か所だけで済む。
     static let parameters: [OptimizeType: OptimizeTypeParameters] = [
         .anime: OptimizeTypeParameters(
             jpegQuality: 75,
@@ -84,7 +83,7 @@ struct CompressionService: Sendable {
             jxlEffort: 7,
             jxlExtra: ["--lossless_jpeg=0"],
             // 4:4:4 を指定するため libaom を使う。`cq-level` はサイズ増を抑えるため
-            // 20→22 に上げた（VMAF は実測で不変。ADR 0040）。
+            // 20→22 に上げた（VMAF は実測で不変）。
             avif: AvifParameters(
                 codec: .aom, speed: 3, yuv: 444,
                 advanced: ["-a", "end-usage=q", "-a", "cq-level=22"]),
@@ -97,7 +96,7 @@ struct CompressionService: Sendable {
             jxlEffort: 7,
             jxlExtra: ["--lossless_jpeg=0"],
             // SVT-AV1 は 4:2:0 のみ。`--speed` は 4→6 に上げて2.9倍速くし、
-            // 増えたサイズを `crf` 11→12 で抑えた（ADR 0040）。
+            // 増えたサイズを `crf` 11→12 で抑えた。
             avif: AvifParameters(
                 codec: .svt, speed: 6, yuv: 420,
                 advanced: ["-a", "crf=12"]),
@@ -119,7 +118,7 @@ struct CompressionService: Sendable {
             pngQuality: 95,
             jxlEffort: 9,
             jxlExtra: ["--lossless_jpeg=0"],
-            // 4:4:4 のため libaom。`--speed` は画質優先で据え置き（ADR 0040）。
+            // 4:4:4 のため libaom。`--speed` は画質優先で据え置き。
             avif: AvifParameters(
                 codec: .aom, speed: 4, yuv: 444,
                 advanced: ["-a", "end-usage=q", "-a", "cq-level=18"]),
@@ -190,7 +189,7 @@ struct CompressionService: Sendable {
 
     /// エンコーダ1プロセスに割り当てるスレッド数。
     /// 予算は並列数そのもの（Pコア数で頭打ち）にし、ワーカー数で割って切り捨てる。
-    /// 合計が予算を超えないため、スライダーの位置がそのまま負荷の目安になる（ADR 0039）。
+    /// 合計が予算を超えないため、スライダーの位置がそのまま負荷の目安になる。
     /// Why not: コア数をワーカー数で割ると、ワーカー数×スレッド数の積が常にコア数になり、
     /// 並列数を下げてもCPU負荷が下がらない（並列1〜9がいずれもコア数ぶん）うえ、
     /// 除算の端数で負荷が並列数に対して単調にならなかった。

@@ -44,7 +44,7 @@ struct UpscaleService: Sendable {
 
     /// ディレクトリ内の画像を1プロセスでまとめてアップスケールする。
     /// モデル読み込みとMoltenVK初期化をファイルごとに繰り返さないため、
-    /// 小さな画像が連続するときに固定費を削れる（ADR 0035）。
+    /// 小さな画像が連続するときに固定費を削れる。
     func runDirectory(
         inputDirectory: URL, outputDirectory: URL, scale: Int, model: String, paths: AppPaths
     ) async throws {
@@ -133,7 +133,7 @@ struct UpscaleService: Sendable {
     /// `realcugan-ncnn-vulkan` と `upscayl-bin` はマルチフレーム（GIF/APNG/HEIF）を
     /// アニメーションとして扱わず静止画として読み出すため、対応外としている。
     ///
-    /// 静止画専用と割り切る理由（ADR 0063）:
+    /// 静止画専用と割り切る理由:
     /// 全フレームを検証するには、各フレームを `CGImageSourceCreateImageAtIndex` で
     /// デコードして比較する必要があり、対象ファイルが数千枚になる一括変換では
     /// アップスケール本体より検証のI/OとCPUが高くつく。現状は入力フィルタで

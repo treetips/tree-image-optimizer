@@ -277,7 +277,7 @@ struct MediaServicesTests {
     }
 }
 
-/// EXIF 保持のメタデータ引き継ぎ経路を確認する（ADR 0070）。
+/// EXIF 保持のメタデータ引き継ぎ経路を確認する。
 @Suite("CompressionService メタデータ")
 struct CompressionServiceMetadataTests {
     private func makePNG(at url: URL, width: Int, height: Int) throws {
@@ -379,7 +379,7 @@ struct CompressionServiceMetadataTests {
     }
 }
 
-/// HEIF/AVIF 入力の判定と対応拡張子を確認する（ADR 0069）。
+/// HEIF/AVIF 入力の判定と対応拡張子を確認する。
 @Suite("TargetFiles 入力拡張子")
 struct TargetFilesInputTests {
     @Test("HEIF/AVIF はPNGデコードが必要と判定される")

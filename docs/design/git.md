@@ -72,3 +72,11 @@ Conventional Commits 導入以前のコミット（`first commit` など）は�
 ## 同時進行
 
 - `git-worktree` を使い、サブエージェントで同時作業が可能な場合は実施する。ただし煩雑でミスが増えそうな場合は無理をしないこと。
+
+## 開発環境の導入とコミット時のチェック
+
+- `./setup.sh` で開発ツール（`Brewfile`経由のrumdl・prek・Betterleaks等）、git hook、VSCode拡張を導入します。
+- VSCode拡張の正は `.vscode/extensions.json` に置きます。`setup.sh` はその `recommendations` を全件導入します。`code` コマンドが無い環境では拡張の導入だけをスキップし、他のセットアップは続けます。
+- commit時には `prek` のhookが2つ動きます。Markdownの整形（rumdl fmt。整形で差分が出たらcommitを中断し、変更を確認して再ステージさせます）と、ステージ済み差分だけを対象にしたBetterleaksの機密情報チェックです。リポジトリ全体の履歴を毎回走査することはしません。全体を調べたいときは `tools/betterleaks.sh git .` を手動で実行します。
+- BetterleaksはHomebrewで提供されるv1を使います。v2はHomebrewで提供されておらず、手作業で配置すると開発環境を再現できないためです。
+- hookはGitHub DesktopなどのGUIからcommitしても動くよう、`tools/`配下のラッパースクリプト経由でツールを起動します。hookの手動実行は `prek run --all-files` です。

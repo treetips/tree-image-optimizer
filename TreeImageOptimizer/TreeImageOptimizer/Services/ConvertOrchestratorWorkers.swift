@@ -94,7 +94,7 @@ extension ConvertOrchestrator {
             context: context)
         guard !prepared.prepared.isEmpty else { return prepared.counts }
         // キャンセル直後にバッチを受け取ったワーカーが、新しい超解像プロセスを起動しないようにする。
-        // 起動してしまうとキャンセルがバッチ1回分（数分）遅れる（ADR 0054）。
+        // 起動してしまうとキャンセルがバッチ1回分（数分）遅れる。
         if await context.control.isCancelled { return prepared.counts }
 
         // 失敗しても部分的な出力が残ることがあるため、ここでは投げずに後段でファイル単位に検証する。
@@ -107,7 +107,7 @@ extension ConvertOrchestrator {
             return prepared.counts
         } catch {
             // キャンセルで止めたプロセスの失敗は失敗件数に数えない。
-            // 行は呼び出し側が「キャンセル」として表示する（ADR 0054）。
+            // 行は呼び出し側が「キャンセル」として表示する。
             if await context.control.isCancelled {
                 return prepared.counts
             }
@@ -123,7 +123,7 @@ extension ConvertOrchestrator {
 
     /// 超解像をかけないバッチを圧縮キューへ流す。目標が近い場合はここでリサイズする。
     /// Why not: 1.2倍程度の拡大に超解像モデルを使うと、中間画像だけが巨大になり
-    /// 画質差も小さいため、高品質リサイズで目標ちょうどに合わせる（ADR 0049）。
+    /// 画質差も小さいため、高品質リサイズで目標ちょうどに合わせる。
     private func processResizeOnlyBatch(
         batch: UpscaleBatch,
         context: UpscaleBatchContext
@@ -295,11 +295,11 @@ extension ConvertOrchestrator {
                     FileOutcome(index: item.index, stage: .output, succeeded: true, fileDone: true))
                 counts.success += 1
             } catch is CancellationError {
-                // タスクキャンセルで止めた圧縮・出力は失敗に数えず、このワーカーを終える（ADR 0054）。
+                // タスクキャンセルで止めた圧縮・出力は失敗に数えず、このワーカーを終える。
                 try? fileManager.removeItem(at: item.tempDirectory)
                 break
             } catch {
-                // キャンセルで止めた圧縮・出力は失敗に数えず、このワーカーを終える（ADR 0054）。
+                // キャンセルで止めた圧縮・出力は失敗に数えず、このワーカーを終える。
                 if await context.control.isCancelled {
                     try? fileManager.removeItem(at: item.tempDirectory)
                     break
@@ -363,7 +363,7 @@ extension ConvertOrchestrator {
     }
 
     /// アップスケールのステージング。HEIF/AVIF は外部ツールが読めないため、
-    /// 先頭フレームをPNGへデコードしてから持ち込む（ADR 0069）。
+    /// 先頭フレームをPNGへデコードしてから持ち込む。
     /// Why not デコードだけして通すか: デコードは先頭フレームしか取り出さないため、
     /// アニメーション（イメージシーケンス）を黙って1枚に潰して成功扱いにしてしまう。
     /// 超解像をかけない経路では `postVerify` のフレーム数検査も通らないので、ここで落とす。
