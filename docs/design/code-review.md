@@ -4,10 +4,10 @@
 
 - [Open Code Review](https://open-codereview.ai/) でレビューする。
 - 初回だけAPIキーを Keychain に登録し、`~/.opencodereview/config.json` を設定する。
-- レビューは開発者のローカルでのみ実行し、CIには組み込みません。PRごとに自動実行するとOpenCode Goの利用枠を消費するためです。自動レビューが必要になった時点で、別のモデル契約と合わせて改めて判断します。
-- APIキーはKeychainに置き、設定からは `api_key_cmd` で読みます。キー自体をリポジトリにも設定ファイルにも書きません。接続設定（プロバイダ・モデル）は各自のローカル設定に置き、リポジトリには含めません。共有するのはレビュー観点とこの手順だけです。
+- レビューは開発者のローカルでのみ実行します。
+- APIキーはKeychainに置き、設定からは `api_key_cmd` で読みます。接続設定（プロバイダ・モデル）は各自のローカル設定に置きます。共有するのはレビュー観点とこの手順だけです。
 - `ocr` の導入は `brew install open-code-review` です。
-- 接続はカスタムプロバイダとして登録します。URLは `https://opencode.ai/inference/go/openai/v1`、プロトコルは `openai` です。`extra_headers` に `x-opencode-session` を指定しないと400エラーになるため、指定します。
+- 接続はカスタムプロバイダとして登録します。URLは `https://opencode.ai/inference/go/openai/v1`、プロトコルは `openai` です。`extra_headers` に `x-opencode-session` を指定します。
 - 既定モデルは `deepseek-v4.1-flash` とし、重要な差分では `deepseek-v4-pro` に切り替えます。レビューコメントの言語は日本語に設定します。
 
 ## 運用
@@ -19,7 +19,7 @@
 - レビュー対象はSwift関連のみで、`.md` 等のドキュメントは不要。
   - `ocr` はMarkdownをレビューしない（`unsupported_ext`）。ドキュメントだけの変更では指摘が0件になる。
 - レビューはPR作成前に実行する。
-  - 指摘はそのまま適用せず、本当に必要かどうかを検討する。
+  - 指摘は必要なものだけを適用します。
 - レビュー観点は `.opencodereview/rule.json` で共有。観点を変える場合はすぐに確認する。
 
 ## レビュー結果

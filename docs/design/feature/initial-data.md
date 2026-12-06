@@ -1,13 +1,13 @@
 # 初期データ
 
-画面の操作ではなく、リポジトリへ最初から配置しておく外部ツールのデータです。
+リポジトリへ最初から配置しておく外部ツールのデータです。
 `tools/` 配下が開発時の正本で、実行時に
 `~/Library/Application Support/tree-image-optimizer/tools/` へ展開されます。
-アプリ本体の配布ZIPには同梱せず、Releaseではツール単位のZIPとして配布します。
+Releaseではツール単位のZIPとして配布します。
 
 ## 共通ルール
 
-- macOS専用のため、バイナリは `bin/macos/` に置きます（Windows/Linux版は持たない）。
+- macOS専用です。バイナリは `bin/macos/` に置きます。
 - ライセンスファイルがある場合は、ツールのルートフォルダに配置します。
 - バージョンは各ツールの `.version` に1行で書きます。`.version` を持たないツールは
   アプリ内のバージョン定数を正本にします。
@@ -59,14 +59,13 @@
   └── .version
   ```
 
-- ZIPに含まれる `models-se` をそのまま配置します。フォルダ名はバイナリが前処理の
-  パディング量の判定に使うため、変更しないでください。
+- ZIPに含まれる `models-se` をそのまま配置します。
 
 - ライセンスファイル（`LICENSE`、nihuiのMIT）も配置します。
 
 - `.version` にバージョン（例: `realcugan-ncnn-vulkan-20220728`）を書きます。
 
-- 起動時に未配置なら、まず開発用 `tools/` コピーからの修復を試し、使えない場合は `tools-latest` からダウンロードして修復します。ユーザーによる手動配置は不要です。
+- 起動時に未配置なら、まず開発用 `tools/` コピーからの修復を試し、使えない場合は `tools-latest` からダウンロードして修復します。
 
 ## JPEG（jpegoptim）
 
@@ -89,8 +88,7 @@
 
 - [GitHub Releasesのlatestタグ](https://github.com/AOMediaCodec/libavif/releases/latest)
   からソースを取得し、SVT-AV1を含めて自前でビルドします。
-  - 公開アーティファクトには SVT-AV1 が含まれていないため、そのままでは使えない。
-  - ビルドは `tools/fetch-tools-release.sh` のlibavifビルドで行います。libaomとSVT-AV1を静的リンクし（`AVIF_CODEC_AOM=LOCAL`、`AVIF_CODEC_SVT=LOCAL`）、`avifenc` がAVIF入力を取らないため `AVIF_CODEC_DAV1D=OFF` にします。
+  - ビルドは `tools/fetch-tools-release.sh` のlibavifビルドで行います。libaomとSVT-AV1を静的リンクし、`AVIF_CODEC_DAV1D=OFF` にします。
 - `tools/libavif/bin/macos/avifenc` を配置します。
   libaom と SVT-AV1 の両方を静的リンクしたものを置きます。
 - `tools/libavif/.version` にバージョン（例: `v1.4.2`）を書きます。
@@ -102,4 +100,3 @@
   macOS用アーカイブを取得します。
 - `tools/libwebp/bin/macos/cwebp` を配置します。
 - バージョンはアプリ内のWebPツールのバージョン定数（例: `1.6.0`）で管理します。
-- デコーダ（`dwebp` 等）は同梱しません。

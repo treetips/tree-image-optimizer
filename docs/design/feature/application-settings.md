@@ -69,9 +69,9 @@
   上の例はPコア数14の環境を想定しています。
 - `settings.language` が空文字の場合はOSの言語設定に従います。
 - 壁紙のランダム表示は `wallpaperRandom`、切り替え間隔（分）は
-  `wallpaperShuffleInterval` です。旧名のキーは互換のため読み書きされます。
+  `wallpaperShuffleInterval` です。旧名のキーも読み書きします。
 - `mode` は `fixed` / `auto`。`auto` のときは `contentType` `targetSize`
-  `qualityPreset` を使い、`scale` `optimizeType` `quality` は使いません。
+  `qualityPreset` を使います。
 
 ## 旧形式からの移行
 
@@ -81,8 +81,7 @@
 
 ## 自動生成
 
-- アプリケーション起動時に `settings.json` は自動生成されます。
-- 各設定は初期値が設定されます。
+- 起動時に `settings.json` を自動生成し、各設定に初期値を設定します。
 
 ## 自動更新
 
