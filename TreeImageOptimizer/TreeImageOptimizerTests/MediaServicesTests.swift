@@ -23,40 +23,40 @@ struct MediaServicesTests {
         FileManager.default.createFile(atPath: url.path, contents: Data("x".utf8))
     }
 
-    @Test("壁紙一覧（同梱優先・ソート・拡張子）")
+    @Test("背景画像フォルダ一覧（ソート・拡張子）")
     func wallpapers() throws {
-        let (bundled, user) = try makeDirs()
-        touch(bundled.appendingPathComponent("wallpaper2.jpg"))
-        touch(bundled.appendingPathComponent("wallpaper1.jxl"))
-        touch(bundled.appendingPathComponent("note.txt"))
-        touch(user.appendingPathComponent("custom.png"))
-        touch(user.appendingPathComponent("custom.webp"))
-        touch(user.appendingPathComponent("custom.avif"))
-        let service = WallpaperService(bundledBaseURL: bundled, userBaseURL: user)
-        let list = service.listWallpapers()
+        let (_, folder) = try makeDirs()
+        touch(folder.appendingPathComponent("wallpaper2.jpg"))
+        touch(folder.appendingPathComponent("wallpaper1.jxl"))
+        touch(folder.appendingPathComponent("note.txt"))
+        touch(folder.appendingPathComponent("custom.png"))
+        touch(folder.appendingPathComponent("custom.webp"))
+        touch(folder.appendingPathComponent("custom.avif"))
+        let service = WallpaperService()
+        let list = try #require(service.listWallpapers(in: folder))
         #expect(
             list.map { $0.name } == [
-                "wallpaper1.jxl", "wallpaper2.jpg", "custom.avif", "custom.png", "custom.webp"
+                "custom.avif", "custom.png", "custom.webp", "wallpaper1.jxl", "wallpaper2.jpg"
             ])
-        #expect(list[0].isBundled)
-        #expect(!list[4].isBundled)
     }
 
     @Test("壁紙のフォールバック")
     func wallpaperFallback() throws {
-        let (bundled, user) = try makeDirs()
-        touch(bundled.appendingPathComponent("wallpaper1.jpg"))
-        let service = WallpaperService(bundledBaseURL: bundled, userBaseURL: user)
-        let list = service.listWallpapers()
-        #expect(service.resolveSelected("wallpaper1.jpg", options: list) == "wallpaper1.jpg")
-        #expect(service.resolveSelected("gone.png", options: list) == "wallpaper1.jpg")
-        // ユーザー壁紙が削除されていたらフォールバック
-        touch(user.appendingPathComponent("mine.png"))
-        let list2 = service.listWallpapers()
-        #expect(service.resolveSelected("mine.png", options: list2) == "mine.png")
-        try FileManager.default.removeItem(at: user.appendingPathComponent("mine.png"))
-        let list3 = service.listWallpapers()
-        #expect(service.resolveSelected("mine.png", options: list3) == "wallpaper1.jpg")
+        let (_, folder) = try makeDirs()
+        touch(folder.appendingPathComponent("mine.png"))
+        let service = WallpaperService()
+        let list = try #require(service.listWallpapers(in: folder))
+        #expect(service.resolveSelected("mine.png", options: list) == "mine.png")
+        #expect(service.resolveSelected("gone.png", options: list) == WallpaperSelection.noneName)
+        #expect(service.resolveSelected(WallpaperSelection.noneName, options: list) == WallpaperSelection.noneName)
+        // フォルダから削除されたら一覧から消え、選択も背景無しへ戻る。
+        // 更新で再列挙されることもあわせて確認する。
+        touch(folder.appendingPathComponent("added.jpg"))
+        let reloaded = try #require(service.listWallpapers(in: folder))
+        #expect(reloaded.map { $0.name } == ["added.jpg", "mine.png"])
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("mine.png"))
+        let afterRemoval = try #require(service.listWallpapers(in: folder))
+        #expect(service.resolveSelected("mine.png", options: afterRemoval) == WallpaperSelection.noneName)
     }
 
     @Test("サウンド一覧と選択補正")

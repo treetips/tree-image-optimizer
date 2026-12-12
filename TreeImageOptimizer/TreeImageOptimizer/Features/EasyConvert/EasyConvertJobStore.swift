@@ -2,7 +2,7 @@ import Foundation
 
 /// かんたん変換の実行状態を保持する共有ジョブ層。
 /// 画面（`EasyConvertView` / `EasyConvertViewModel`）ではなくアプリ層で所有し、
-/// サイドナビ切替でViewが再生成されても進捗・結果を維持するために使う。
+/// タブ切替でViewが再生成されても進捗・結果を維持するために使う。
 /// 実処理は `ConvertOrchestrator`（Service）に委譲する。
 @Observable
 @MainActor

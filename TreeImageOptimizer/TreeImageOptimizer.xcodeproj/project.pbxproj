@@ -10,7 +10,7 @@
 		E10000000000000000000001 /* TreeImageOptimizerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* TreeImageOptimizerApp.swift */; };
 		E10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* RootView.swift */; };
 		E10000000000000000000010 /* ToolBootstrapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ToolBootstrapModel.swift */; };
-		E10000000000000000000011 /* SidebarNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* SidebarNavigation.swift */; };
+		E10000000000000000000011 /* MainNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* MainNavigation.swift */; };
 		E10000000000000000000012 /* EasyConvertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* EasyConvertView.swift */; };
 		E10000000000000000000013 /* EasyConvertViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* EasyConvertViewModel.swift */; };
 		E10000000000000000000015 /* EasyConvertJobStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* EasyConvertJobStore.swift */; };
@@ -21,11 +21,13 @@
 		E10000000000000000000014 /* ConvertJobStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* ConvertJobStore.swift */; };
 		E10000000000000000000006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* SettingsView.swift */; };
 		E10000000000000000000007 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* SettingsViewModel.swift */; };
+		E1000000000000000000001A /* SettingsDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001A /* SettingsDialogView.swift */; };
 		E10000000000000000000008 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* AboutView.swift */; };
 		E10000000000000000000019 /* AboutUpdatePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000019 /* AboutUpdatePresentation.swift */; };
 		E10000000000000000000009 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* Localizable.xcstrings */; };
 		E30000000000000000000001 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* AppError.swift */; };
 		E30000000000000000000015 /* GlassCTAButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000015 /* GlassCTAButton.swift */; };
+		E1000000000000000000001B /* FlowingLightBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001B /* FlowingLightBackground.swift */; };
 		E30000000000000000000016 /* UpdateCheckController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000016 /* UpdateCheckController.swift */; };
 		E30000000000000000000017 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000017 /* L10n.swift */; };
 		E30000000000000000000018 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000018 /* AppTheme.swift */; };
@@ -82,6 +84,7 @@
 		E4000000000000000000001B /* ComparisonWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000001B /* ComparisonWindowControllerTests.swift */; };
 		E40000000000000000000017 /* AppLoggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000017 /* AppLoggerTests.swift */; };
 		E40000000000000000000006 /* MediaServicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000006 /* MediaServicesTests.swift */; };
+		E4000000000000000000001D /* SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000001D /* SnapshotTests.swift */; };
 		E50000000000000000000001 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000001 /* assets */; };
 		F3000000000000000000002D /* ToolsInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsInfo.swift; sourceTree = "<group>"; };
 		F3000000000000000000002E /* ToolsUpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsUpdateService.swift; sourceTree = "<group>"; };
@@ -105,7 +108,7 @@
 		F60000000000000000000002 /* UpdateToolbarState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateToolbarState.swift; sourceTree = "<group>"; };
 		F4000000000000000000001C /* UpdateToolbarStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateToolbarStateTests.swift; sourceTree = "<group>"; };
 		F10000000000000000000010 /* ToolBootstrapModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolBootstrapModel.swift; sourceTree = "<group>"; };
-		F10000000000000000000011 /* SidebarNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarNavigation.swift; sourceTree = "<group>"; };
+		F10000000000000000000011 /* MainNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainNavigation.swift; sourceTree = "<group>"; };
 		F10000000000000000000012 /* EasyConvertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyConvertView.swift; sourceTree = "<group>"; };
 		F10000000000000000000013 /* EasyConvertViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyConvertViewModel.swift; sourceTree = "<group>"; };
 		F10000000000000000000015 /* EasyConvertJobStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyConvertJobStore.swift; sourceTree = "<group>"; };
@@ -116,6 +119,7 @@
 		F10000000000000000000014 /* ConvertJobStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertJobStore.swift; sourceTree = "<group>"; };
 		F10000000000000000000006 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F10000000000000000000007 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		F1000000000000000000001A /* SettingsDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDialogView.swift; sourceTree = "<group>"; };
 		F10000000000000000000008 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		F10000000000000000000019 /* AboutUpdatePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutUpdatePresentation.swift; sourceTree = "<group>"; };
 		F10000000000000000000016 /* ConvertSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertSettingsView.swift; sourceTree = "<group>"; };
@@ -128,6 +132,7 @@
 		F30000000000000000000001 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
 		F30000000000000000000002 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		F30000000000000000000015 /* GlassCTAButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCTAButton.swift; sourceTree = "<group>"; };
+		F1000000000000000000001B /* FlowingLightBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowingLightBackground.swift; sourceTree = "<group>"; };
 		F30000000000000000000016 /* UpdateCheckController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCheckController.swift; sourceTree = "<group>"; };
 		F30000000000000000000017 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		F30000000000000000000018 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
@@ -179,6 +184,7 @@
 		F40000000000000000000016 /* ConvertWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertWindowTests.swift; sourceTree = "<group>"; };
 		F4000000000000000000001B /* ComparisonWindowControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonWindowControllerTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000006 /* MediaServicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServicesTests.swift; sourceTree = "<group>"; };
+		F4000000000000000000001D /* SnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotTests.swift; sourceTree = "<group>"; };
 		F50000000000000000000001 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -243,6 +249,7 @@
 				F40000000000000000000005 /* ConvertPipelineTests.swift */,
 				F40000000000000000000019 /* ConvertPauseCancelTests.swift */,
 				F40000000000000000000006 /* MediaServicesTests.swift */,
+				F4000000000000000000001D /* SnapshotTests.swift */,
 				F40000000000000000000007 /* L10nTests.swift */,
 				F40000000000000000000009 /* AppThemeTests.swift */,
 				F40000000000000000000011 /* SliderLoadLevelTests.swift */,
@@ -296,7 +303,7 @@
 				F10000000000000000000001 /* TreeImageOptimizerApp.swift */,
 				F10000000000000000000002 /* RootView.swift */,
 				F10000000000000000000010 /* ToolBootstrapModel.swift */,
-				F10000000000000000000011 /* SidebarNavigation.swift */,
+				F10000000000000000000011 /* MainNavigation.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -308,7 +315,7 @@
 				F30000000000000000000001 /* AppError.swift */,
 				F30000000000000000000002 /* AppInfo.swift */,
 				F30000000000000000000015 /* GlassCTAButton.swift */,
-				F30000000000000000000016 /* UpdateCheckController.swift */,
+				F1000000000000000000001B /* FlowingLightBackground.swift */,				F30000000000000000000016 /* UpdateCheckController.swift */,
 				F30000000000000000000017 /* L10n.swift */,
 				F30000000000000000000018 /* AppTheme.swift */,
 				F30000000000000000000019 /* HelpPopover.swift */,
@@ -365,6 +372,7 @@
 			children = (
 				F10000000000000000000006 /* SettingsView.swift */,
 				F10000000000000000000007 /* SettingsViewModel.swift */,
+				F1000000000000000000001A /* SettingsDialogView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -500,6 +508,7 @@
 				E40000000000000000000005 /* ConvertPipelineTests.swift in Sources */,
 				E40000000000000000000019 /* ConvertPauseCancelTests.swift in Sources */,
 				E40000000000000000000006 /* MediaServicesTests.swift in Sources */,
+				E4000000000000000000001D /* SnapshotTests.swift in Sources */,
 				E40000000000000000000007 /* L10nTests.swift in Sources */,
 				E40000000000000000000009 /* AppThemeTests.swift in Sources */,
 				E40000000000000000000011 /* SliderLoadLevelTests.swift in Sources */,
@@ -525,7 +534,7 @@
 				E60000000000000000000001 /* UpdateCardsToolbar.swift in Sources */,
 				E60000000000000000000002 /* UpdateToolbarState.swift in Sources */,
 				E10000000000000000000010 /* ToolBootstrapModel.swift in Sources */,
-				E10000000000000000000011 /* SidebarNavigation.swift in Sources */,
+				E10000000000000000000011 /* MainNavigation.swift in Sources */,
 				E10000000000000000000012 /* EasyConvertView.swift in Sources */,
 				E10000000000000000000013 /* EasyConvertViewModel.swift in Sources */,
 				E10000000000000000000015 /* EasyConvertJobStore.swift in Sources */,
@@ -538,6 +547,7 @@
 				E10000000000000000000014 /* ConvertJobStore.swift in Sources */,
 				E10000000000000000000006 /* SettingsView.swift in Sources */,
 				E10000000000000000000007 /* SettingsViewModel.swift in Sources */,
+				E1000000000000000000001A /* SettingsDialogView.swift in Sources */,
 				E10000000000000000000008 /* AboutView.swift in Sources */,
 				E10000000000000000000019 /* AboutUpdatePresentation.swift in Sources */,
 				E30000000000000000000001 /* AppError.swift in Sources */,
@@ -568,6 +578,7 @@
 				E30000000000000000000033 /* CalloutContainer.swift in Sources */,
 				E30000000000000000000034 /* CollapsibleCallout.swift in Sources */,
 				E30000000000000000000015 /* GlassCTAButton.swift in Sources */,
+				E1000000000000000000001B /* FlowingLightBackground.swift in Sources */,
 				E30000000000000000000016 /* UpdateCheckController.swift in Sources */,
 				E30000000000000000000017 /* L10n.swift in Sources */,
 				E30000000000000000000018 /* AppTheme.swift in Sources */,

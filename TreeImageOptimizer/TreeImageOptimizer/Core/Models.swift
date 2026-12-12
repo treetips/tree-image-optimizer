@@ -1,13 +1,11 @@
 import Foundation
 
-// MARK: - Sidebar
+// MARK: - MainTab
 
-/// 左サイドナビの選択肢。Finder風UIのセクションに対応する。
-enum SidebarSelection: String, Hashable, Identifiable, CaseIterable {
+/// 最上段タブの選択肢。変換系画面だけを並べ、設定とAboutはダイアログで開く。
+enum MainTab: String, Hashable, Identifiable, CaseIterable {
     case convert
     case easyConvert
-    case settings
-    case about
 
     var id: String { rawValue }
 }
@@ -343,19 +341,14 @@ struct SoundOption: Identifiable, Hashable {
     }
 }
 
-/// 壁紙選択肢。
+/// 壁紙選択肢。サンプル同梱はしないため、表示名は常にファイル名。
 struct WallpaperOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
-    var isBundled: Bool
 
-    /// 同梱のみサンプルprefixを付ける。Flutter版と同一仕様。
     func label(language: String) -> String {
         if name == WallpaperSelection.noneName {
             return L10n.string("s.none", language: language)
-        }
-        if isBundled {
-            return String(format: L10n.string("sample.prefix", language: language), name)
         }
         return name
     }

@@ -140,7 +140,7 @@ struct ConvertViewModelRealCUGANTests {
         let settings = SettingsViewModel(
             store: store,
             soundService: SoundService(userBaseURL: base.appendingPathComponent("sounds")),
-            wallpaperService: WallpaperService(userBaseURL: base.appendingPathComponent("wallpaper"))
+            wallpaperService: WallpaperService()
         )
         _ = settings.language
 

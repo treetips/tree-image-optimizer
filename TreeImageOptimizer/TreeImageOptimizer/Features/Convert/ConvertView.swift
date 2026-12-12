@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// 一括画像変換画面。
-/// 実行状態は共有の `ConvertJobStore` を参照するため、サイドナビ切替で
+/// 実行状態は共有の `ConvertJobStore` を参照するため、タブ切替で
 /// Viewが再生成されても進捗・結果が維持される。
 struct ConvertView: View {
     @State private var viewModel: ConvertViewModel
@@ -90,7 +90,8 @@ struct ConvertView: View {
                     GlassCTAButton(
                         title: jobStore.isRunning ? t("c.running") : t("c.run"),
                         disabled: !viewModel.canRun,
-                        systemImage: "play.fill"
+                        systemImage: "play.fill",
+                        flowingLight: true
                     ) {
                         viewModel.runConversion()
                         // 実行結果が見えるよう画面最下部へ自動スクロールする。
@@ -231,7 +232,6 @@ struct ConvertView: View {
                 .padding(.bottom, 8)
             }
         }
-        .navigationTitle(t("c.navTitle"))
         .onChange(of: toolsReady) { _, ready in
             // Why not: ViewModelの初期化はツール展開の完了前に走るため、
             // 完了後の再読込を欠かすと配置済みでも未配置表示のままになる。

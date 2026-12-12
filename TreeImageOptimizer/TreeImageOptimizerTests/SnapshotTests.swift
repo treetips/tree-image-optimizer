@@ -1,0 +1,143 @@
+import AppKit
+import Foundation
+import SwiftUI
+import Testing
+
+@testable import TreeImageOptimizer
+
+/// ヘッドレスなスナップショット撮影。
+/// カーソル操作や画面キャプチャを使わず、ImageRendererで描画してPNGを .build/snapshots へ出す。
+/// 生成物の確認はファイルを読んで行う（ユーザーの画面を奪わない）。
+@Suite("Snapshots")
+@MainActor
+struct SnapshotTests {
+    private var outputDirectory: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent(".build/snapshots", isDirectory: true)
+    }
+
+    private func tempPaths() -> AppPaths {
+        AppPaths(
+            baseURL: URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                .appendingPathComponent(UUID().uuidString, isDirectory: true))
+    }
+
+    private func render<V: View>(name: String, size: CGSize, @ViewBuilder content: () -> V) throws {
+        let view = content()
+            .frame(width: size.width, height: size.height)
+            .background(Color.black)
+            .environment(\.colorScheme, .dark)
+            .environment(\.locale, Locale(identifier: "ja_JP"))
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        guard let image = renderer.nsImage,
+            let tiff = image.tiffRepresentation,
+            let rep = NSBitmapImageRep(data: tiff),
+            let png = rep.representation(using: .png, properties: [:])
+        else {
+            Issue.record("snapshot render failed: \(name)")
+            return
+        }
+        let dir = outputDirectory
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(name)
+        try png.write(to: url, options: .atomic)
+        #expect(png.count > 1000)
+    }
+
+    @Test("変換実行ボタン（流光）")
+    func flowingCTAButton() throws {
+        try render(name: "cta-flowing.png", size: CGSize(width: 700, height: 140)) {
+            ZStack {
+                GlassCTAButton(title: "変換実行", systemImage: "play.fill", flowingLight: true) {}
+                    .padding(24)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    @Test("最適化モードタブ")
+    func convertModeTabs() throws {
+        let viewModel = ConvertViewModel(paths: tempPaths())
+        try render(name: "convert-mode-tabs.png", size: CGSize(width: 900, height: 560)) {
+            ConvertSettingsView(viewModel: viewModel)
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    @Test("設定内容（基本設定・ScrollViewなし)")
+    func settingsBasicContent() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        try render(name: "settings-basic-content.png", size: CGSize(width: 760, height: 620)) {
+            SettingsView(viewModel: settings, group: .basic).content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    @Test("設定内容（About・ScrollViewなし)")
+    func settingsAboutContent() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        try render(name: "settings-about-content.png", size: CGSize(width: 760, height: 920)) {
+            AboutView(controller: UpdateCheckController(), toolsUpdate: ToolsUpdateController())
+                .content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        _ = settings
+    }
+
+    @Test("設定ダイアログ（基本設定）")
+    func settingsDialogBasic() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        let state = SettingsDialogState()
+        state.section = .basic
+        try render(name: "settings-dialog-basic.png", size: CGSize(width: 760, height: 540)) {
+            SettingsDialogView(
+                state: state,
+                settings: settings,
+                controller: UpdateCheckController(),
+                toolsUpdate: ToolsUpdateController(),
+                updatesEnabled: true
+            )
+        }
+    }
+
+    @Test("設定ダイアログ（About）")
+    func settingsDialogAbout() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        let state = SettingsDialogState()
+        state.section = .about
+        try render(name: "settings-dialog-about.png", size: CGSize(width: 760, height: 540)) {
+            SettingsDialogView(
+                state: state,
+                settings: settings,
+                controller: UpdateCheckController(),
+                toolsUpdate: ToolsUpdateController(),
+                updatesEnabled: true
+            )
+        }
+    }
+}

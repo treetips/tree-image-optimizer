@@ -7,7 +7,8 @@ struct TreeImageOptimizerApp: App {
     @State private var toolsUpdate = ToolsUpdateController()
     @State private var bootstrap = ToolBootstrapModel()
     @State private var settings = SettingsViewModel()
-    @State private var navigation = SidebarNavigation()
+    @State private var navigation = MainNavigation()
+    @State private var settingsDialog = SettingsDialogState()
     @State private var convertJobStore = ConvertJobStore()
     @State private var easyConvertJobStore = EasyConvertJobStore()
 
@@ -25,7 +26,7 @@ struct TreeImageOptimizerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(
-                navigation: navigation, settings: settings, updateCheck: updateCheck,
+                navigation: navigation, settingsDialog: settingsDialog, settings: settings, updateCheck: updateCheck,
                 toolsUpdate: toolsUpdate, bootstrap: bootstrap,
                 convertJobStore: convertJobStore, easyConvertJobStore: easyConvertJobStore
             )
@@ -40,7 +41,7 @@ struct TreeImageOptimizerApp: App {
                 }
                 .disabled(!updateCheck.canCheckForUpdates || toolsUpdate.isInstalling)
                 Button(L10n.string("menu.settings", language: settings.language)) {
-                    navigation.selection = .settings
+                    settingsDialog.open(.basic)
                 }
                 .keyboardShortcut(",")
                 Divider()
