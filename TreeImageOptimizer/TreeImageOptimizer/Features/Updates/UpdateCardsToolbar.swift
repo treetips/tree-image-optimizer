@@ -57,7 +57,8 @@ extension UpdateCardsToolbar {
         toolbarPill(
             tint: .blue,
             opacity: GlassStyle.updateCardBlueTintOpacity,
-            textColor: statusTextColor
+            textColor: statusTextColor,
+            flowingBorder: true
         ) {
             HStack(spacing: 8) {
                 statusIcon(availability.systemImage, color: .blue)
@@ -225,6 +226,7 @@ extension UpdateCardsToolbar {
         opacity: Double,
         textColor: Color,
         combineAccessibility: Bool = false,
+        flowingBorder: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
         content()
@@ -237,6 +239,12 @@ extension UpdateCardsToolbar {
                 .regular.tint(tint.opacity(opacity)),
                 in: Capsule()
             )
+            .overlay {
+                if flowingBorder {
+                    // Why not 背景に置かないか: 既存の地を変えず縁だけを強調するため（レイアウトにも不参加）。
+                    FlowingLightBackground(shape: Capsule(), borderOnly: true).allowsHitTesting(false)
+                }
+            }
             // Why not 圧縮に任せるか: 本文と操作部を失わず、Rex風の固有サイズを保つため。
             .fixedSize(horizontal: true, vertical: true)
             .accessibilityElement(children: combineAccessibility ? .combine : .contain)
