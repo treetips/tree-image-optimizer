@@ -32,14 +32,14 @@ struct AppPaths: Sendable {
             .appendingPathComponent(".config/tree-image-optimizer", isDirectory: true)
     }
 
+    /// 旧既定のユーザーサウンド基準ディレクトリ（互換判定用にのみ使う）。
+    var userSoundsURL: URL {
+        configDirectoryURL.appendingPathComponent("sounds", isDirectory: true)
+    }
+
     /// 設定ファイル `settings.json`。
     var settingsFileURL: URL {
         configDirectoryURL.appendingPathComponent("settings.json", isDirectory: false)
-    }
-
-    /// ユーザー配置のサウンド基準ディレクトリ。
-    var userSoundsURL: URL {
-        configDirectoryURL.appendingPathComponent("sounds", isDirectory: true)
     }
 
     /// `<基準>/logs`。

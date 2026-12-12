@@ -2649,13 +2649,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place audio files under .config/tree-image-optimizer/sounds/error to select your own files."
+            "value" : "Select from the audio files in the error sound folder. If the selected file is missing, a sample sound is played."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".config/tree-image-optimizer/sounds/error 配下に音声ファイルを配置すると、自分が用意したファイルを選択することができます。"
+            "value" : "失敗時サウンドフォルダに配置したファイルを選択します。選択中のファイルが存在しない場合はサンプルサウンドが再生されます。"
           }
         }
       }
@@ -2751,13 +2751,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place audio files under .config/tree-image-optimizer/sounds/success to select your own files."
+            "value" : "Select from the audio files in the success sound folder. If the selected file is missing, a sample sound is played."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".config/tree-image-optimizer/sounds/success 配下に音声ファイルを配置すると、自分が用意したファイルを選択することができます。"
+            "value" : "成功時サウンドフォルダに配置したファイルを選択します。選択中のファイルが存在しない場合はサンプルサウンドが再生されます。"
           }
         }
       }
@@ -3013,6 +3013,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "背景画像"
+          }
+        }
+      }
+    },
+    "s.successSoundFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Success Sound Folder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成功時のサウンドフォルダ"
+          }
+        }
+      }
+    },
+    "s.successSoundFolderHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio files in this folder appear in the success sound menu. Use the refresh button after adding files to reload the list. If the selected file is missing, a sample sound is played."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダ内の音声ファイルが成功時サウンドのプルダウンに表示されます。ファイルを追加した場合は更新ボタンで一覧を再読み込みできます。選択中のファイルが存在しない場合はサンプルサウンドが再生されます。"
+          }
+        }
+      }
+    },
+    "s.errorSoundFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error Sound Folder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗時のサウンドフォルダ"
+          }
+        }
+      }
+    },
+    "s.errorSoundFolderHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio files in this folder appear in the error sound menu. Use the refresh button after adding files to reload the list. If the selected file is missing, a sample sound is played."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダ内の音声ファイルが失敗時サウンドのプルダウンに表示されます。ファイルを追加した場合は更新ボタンで一覧を再読み込みできます。選択中のファイルが存在しない場合はサンプルサウンドが再生されます。"
           }
         }
       }

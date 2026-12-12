@@ -70,7 +70,7 @@ struct MediaServicesTests {
         try FileManager.default.createDirectory(at: userSuccess, withIntermediateDirectories: true)
         touch(userSuccess.appendingPathComponent("mine.wav"))
         let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        let list = service.listSounds(success: true)
+        let list = service.listSounds(success: true, userFolderURL: userSuccess)
         #expect(list.map { $0.name } == ["a.mp3", "b.mp3", "mine.wav"])
         #expect(service.resolveSelected("b.mp3", options: list) == "b.mp3")
         #expect(service.resolveSelected("gone.mp3", options: list) == "a.mp3")
@@ -88,11 +88,13 @@ struct MediaServicesTests {
         touch(userSuccess.appendingPathComponent("user2.mp3"))
         let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
         // ランダム無効時は選択中のサウンド
-        let fixed = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: false)
+        let fixed = service.resolvePlaybackOption(
+            success: true, name: "sample.mp3", random: false, userFolderURL: userSuccess)
         #expect(fixed?.name == "sample.mp3")
         // ランダム有効時は同梱サンプルが選ばれない
         for _ in 0..<20 {
-            let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true)
+            let chosen = service.resolvePlaybackOption(
+                success: true, name: "sample.mp3", random: true, userFolderURL: userSuccess)
             #expect(chosen?.name == "user1.mp3" || chosen?.name == "user2.mp3")
         }
     }
@@ -104,8 +106,35 @@ struct MediaServicesTests {
         try FileManager.default.createDirectory(at: success, withIntermediateDirectories: true)
         touch(success.appendingPathComponent("sample.mp3"))
         let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true)
+        let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true, userFolderURL: user)
         #expect(chosen?.name == "sample.mp3")
+    }
+
+    @Test("選択中ファイルが無い場合はサンプルへフォールバック")
+    func playbackFallsBackToSample() throws {
+        let (bundled, user) = try makeDirs()
+        let success = bundled.appendingPathComponent("success", isDirectory: true)
+        try FileManager.default.createDirectory(at: success, withIntermediateDirectories: true)
+        touch(success.appendingPathComponent("sample.mp3"))
+        let userFolder = user.appendingPathComponent("custom", isDirectory: true)
+        try FileManager.default.createDirectory(at: userFolder, withIntermediateDirectories: true)
+        touch(userFolder.appendingPathComponent("present.wav"))
+        let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
+        // 存在するユーザーファイルはそれを再生し、存在しない選択はサンプルに寄せる。
+        let present = service.resolvePlaybackOption(
+            success: true, name: "present.wav", random: false, userFolderURL: userFolder)
+        #expect(present?.name == "present.wav")
+        #expect(present?.isBundled == false)
+        let missing = service.resolvePlaybackOption(
+            success: true, name: "gone.mp3", random: false, userFolderURL: userFolder)
+        #expect(missing?.name == "sample.mp3")
+        #expect(missing?.isBundled == true)
+        // フォルダが読めない場合は一覧が nil になり、ランダムでもサンプルに寄せる。
+        let unreadable = user.appendingPathComponent("missing-dir", isDirectory: true)
+        #expect(service.listUser(in: unreadable) == nil)
+        let fallback = service.resolvePlaybackOption(
+            success: true, name: "present.wav", random: true, userFolderURL: unreadable)
+        #expect(fallback?.isBundled == true)
     }
 
     @Test("アップデート比較")
@@ -245,6 +274,10 @@ struct MediaServicesTests {
         let controller = UpdateCheckController()
         let destination = URL(fileURLWithPath: "/Applications/TreeImageOptimizer.app")
         let info = UpdateInfo(version: "0.1.0", build: 2, url: "https://example.com/a.zip", sha256: "x")
+        controller.card = .readyToRestart(destination, info)
+        controller.readyCardDismissed = true
+        controller.dismissCard()
+        #expect(!controller.readyCardDismissed)
         controller.card = .readyToRestart(destination, info)
         controller.checkForUpdate(language: "ja")
         #expect(controller.isReadyToRestart)

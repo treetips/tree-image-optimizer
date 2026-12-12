@@ -112,6 +112,10 @@ struct ScreenSettings: Codable, Equatable {
     var wallpaper: String
     /// 背景画像フォルダの絶対パス。空文字はOSの写真フォルダ（ピクチャ）を表す。
     var wallpaperFolderPath: String = ""
+    /// 成功時サウンドフォルダの絶対パス。空文字は既定の `~/Music/success` を表す。
+    var successSoundFolderPath: String = ""
+    /// 失敗時サウンドフォルダの絶対パス。空文字は既定の `~/Music/error` を表す。
+    var errorSoundFolderPath: String = ""
     var wallpaperOpacity: Double
     var wallpaperBackgroundColor: String
     /// 壁紙をランダムにシャッフルするかどうか (checkbox label: ランダム).
@@ -159,6 +163,8 @@ struct ScreenSettings: Codable, Equatable {
             fontSize: FontSizeOption.standard.rawValue,
             wallpaper: WallpaperSelection.noneName,
             wallpaperFolderPath: "",
+            successSoundFolderPath: "",
+            errorSoundFolderPath: "",
             wallpaperOpacity: 1.0,
             wallpaperBackgroundColor: "#1E1E1E",
             wallpaperRandom: false,

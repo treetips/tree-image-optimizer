@@ -48,6 +48,26 @@ struct SnapshotTests {
         #expect(png.count > 1000)
     }
 
+    @Test("更新カード（再起動待ち）")
+    func updateReadyCard() throws {
+        let controller = UpdateCheckController()
+        let info = UpdateInfo(version: "0.2.0", build: 2, url: "https://example.com/a.zip", sha256: "x")
+        controller.card = .readyToRestart(URL(fileURLWithPath: "/tmp/TreeImageOptimizer.app"), info)
+        try render(name: "update-ready-card.png", size: CGSize(width: 560, height: 140)) {
+            UpdateCardsToolbar(
+                updateCheck: controller,
+                toolsUpdate: ToolsUpdateController(),
+                toolsReady: true,
+                updatesEnabled: true,
+                language: "ja",
+                fontScale: 1,
+                colorScheme: .dark
+            )
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
     @Test("変換実行ボタン（流光）")
     func flowingCTAButton() throws {
         try render(name: "cta-flowing.png", size: CGSize(width: 700, height: 140)) {
@@ -97,6 +117,20 @@ struct SnapshotTests {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         _ = settings
+    }
+
+    @Test("設定内容（変換終了時のアクション・サウンドフォルダ)")
+    func settingsActionContent() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        try render(name: "settings-action-content.png", size: CGSize(width: 760, height: 640)) {
+            SettingsView(viewModel: settings, group: .action).content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
     }
 
     @Test("設定ダイアログ（基本設定）")

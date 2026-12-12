@@ -24,6 +24,8 @@ struct UpdateCardsToolbar: View {
         )
         // ツール準備が失敗した場合は、確認中スピナーを出さずオーバーレイへ任せる。
         if case .checking = resolved, !toolsReady { return .hidden }
+        // 再起動待ちカードは閉じるボタンで隠せる。再起動自体はAboutからも可能。
+        if case .readyToRestart = resolved, updateCheck.readyCardDismissed { return .hidden }
         return resolved
     }
 
@@ -138,6 +140,9 @@ extension UpdateCardsToolbar {
                 ) {
                     updateCheck.restart(language: language)
                 }
+                if !updateCheck.isRestarting {
+                    closeButton()
+                }
             }
         }
     }
@@ -195,6 +200,10 @@ extension UpdateCardsToolbar {
             toolsUpdate.dismissCard()
         case .noUpdate:
             updateCheck.dismissCard()
+        case .readyToRestart:
+            if !updateCheck.isRestarting {
+                updateCheck.readyCardDismissed = true
+            }
         case .appInstallFailed:
             updateCheck.dismissCard()
         case .toolsInstallFailed:
@@ -206,7 +215,7 @@ extension UpdateCardsToolbar {
                 break
             }
         default:
-            // 実行中・再起動待ちは閉じず、進捗と再起動操作を失わないようにする。
+            // 実行中は閉じず、進捗を失わないようにする。
             return
         }
     }

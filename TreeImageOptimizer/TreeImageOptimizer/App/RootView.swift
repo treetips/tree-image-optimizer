@@ -27,6 +27,8 @@ struct RootView: View {
     @State private var outgoingWallpaper: OutgoingWallpaper?
     // 直前に背景画像の切替が起きた時刻。フェードの中断判定に使う。
     @State private var lastWallpaperChangeDate = Date.distantPast
+    // 設定ダイアログ表示中にEscを拾うローカル監視のトークン。表示終了時に解除する。
+    @State private var escapeKeyMonitor: Any?
 
     init(
         navigation: MainNavigation = MainNavigation(),
@@ -482,8 +484,30 @@ extension RootView {
                     .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
-            .onExitCommand {
-                settingsDialog.close()
+            // onExitCommand はフォーカスのあるビューにしか届かず効かなかったため、
+            // ウィンドウ全体のキーイベントを監視してEscで閉じる。
+            .onAppear {
+                if let escapeKeyMonitor {
+                    NSEvent.removeMonitor(escapeKeyMonitor)
+                }
+                escapeKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) {
+                    [updateCheck, toolsUpdate] event in
+                    // アラート表示中はそちらを優先し、Escを横取りしない。
+                    let alertVisible =
+                        updateCheck.errorDialog != nil || updateCheck.latestDialog
+                        || updateCheck.restartErrorDialog != nil || toolsUpdate.errorDialog != nil
+                    if event.keyCode == 53, !alertVisible {
+                        settingsDialog.close()
+                        return nil
+                    }
+                    return event
+                }
+            }
+            .onDisappear {
+                if let escapeKeyMonitor {
+                    NSEvent.removeMonitor(escapeKeyMonitor)
+                    self.escapeKeyMonitor = nil
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

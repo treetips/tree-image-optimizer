@@ -218,6 +218,8 @@ struct UpdateToolbarStateTests {
         let app = appInfo()
         let controller = UpdateCheckController()
         controller.card = .readyToRestart(URL(fileURLWithPath: "/tmp/TreeImageOptimizer.app"), app)
+        // カードを閉じてもAboutからの再起動は残る。
+        controller.readyCardDismissed = true
         let tools = ToolsUpdateController()
         tools.hasCheckedAvailability = true
         let ready = AboutUpdatePresentation(

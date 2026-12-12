@@ -133,10 +133,9 @@ UseCase / Repository 層は設けず、オーケストレーションは Service
 - ファイルが無い・壊れている場合は初期値を保存して返します。不正値は補正し、旧形式のキー
   （`convert` / `batch` / `easy`）は新形式へ移行します。
 
-ユーザーが任意に配置する資産も同じディレクトリ配下です。
+ユーザー配置の資産は次の通りです。
 
-- `~/.config/tree-image-optimizer/sounds/success` : 成功時のサウンド
-- `~/.config/tree-image-optimizer/sounds/error` : 失敗時のサウンド
+- サウンドフォルダ（設定で選択、初期値は `~/Music/success`・`~/Music/error`） : 成功時・失敗時のサウンド
 - 背景画像フォルダ（設定で選択、初期値はピクチャフォルダ） : 背景画像
 
 いずれもアプリの再起動で読み込まれます。ログは
