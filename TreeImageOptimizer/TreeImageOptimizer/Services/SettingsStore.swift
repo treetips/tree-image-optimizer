@@ -110,6 +110,8 @@ struct ScreenSettings: Codable, Equatable {
     var appearance: String
     var fontSize: String
     var wallpaper: String
+    /// 背景画像フォルダの絶対パス。空文字はOSの写真フォルダ（ピクチャ）を表す。
+    var wallpaperFolderPath: String = ""
     var wallpaperOpacity: Double
     var wallpaperBackgroundColor: String
     /// 壁紙をランダムにシャッフルするかどうか (checkbox label: ランダム).
@@ -156,6 +158,7 @@ struct ScreenSettings: Codable, Equatable {
             appearance: AppearanceMode.auto.rawValue,
             fontSize: FontSizeOption.standard.rawValue,
             wallpaper: WallpaperSelection.noneName,
+            wallpaperFolderPath: "",
             wallpaperOpacity: 1.0,
             wallpaperBackgroundColor: "#1E1E1E",
             wallpaperRandom: false,

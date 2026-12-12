@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// かんたん画像変換画面。ドロップした画像を即座に変換する。
-/// 実行状態は共有の `EasyConvertJobStore` を参照するため、サイドナビ切替で
+/// 実行状態は共有の `EasyConvertJobStore` を参照するため、タブ切替で
 /// Viewが再生成されても進捗・結果が維持される。
 struct EasyConvertView: View {
     @State private var viewModel: EasyConvertViewModel
@@ -263,7 +263,6 @@ struct EasyConvertView: View {
             .padding(.horizontal)
             .padding(.bottom, 0)
         }
-        .navigationTitle(t("e.navTitle"))
         .onChange(of: toolsReady) { _, ready in
             // Why not: ViewModelの初期化はツール展開の完了前に走るため、
             // 完了後の再読込を欠かすと配置済みでも未配置表示のままになる。

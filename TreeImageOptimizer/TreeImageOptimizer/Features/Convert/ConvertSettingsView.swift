@@ -217,21 +217,24 @@ private struct ConvertModeTabBar: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .frame(maxWidth: .infinity)
+                    // 壁紙が透けるガラス面上では透明だと文字が埋もれるため、タブ自体に不透明な面を敷く。
+                    // 選択中はテーマカラーをベタ塗りにして白文字で示す。黒背景では青文字だと埋もれるため。
                     .background(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(selected ? Color.accentColor.opacity(0.12) : Color.clear)
+                            .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .stroke(
-                                selected ? Color.accentColor : Color.secondary.opacity(0.45),
+                                selected ? Color.accentColor : Color.secondary.opacity(0.6),
                                 lineWidth: selected ? 2 : 1
                             )
                     )
                     .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(selected ? Color.accentColor : Color.primary)
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .fontWeight(selected ? .semibold : .regular)
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
         }

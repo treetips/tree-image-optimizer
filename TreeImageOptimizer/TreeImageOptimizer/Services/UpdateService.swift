@@ -40,7 +40,7 @@ enum UpdateInstallPhase: Int, Sendable, Equatable, Comparable {
     }
 }
 
-/// サイドナビの「インストール中」カードに表示する進捗。
+/// 上段タブと更新カードに表示するインストール中進捗。
 struct UpdateInstallProgress: Sendable, Equatable {
     var phase: UpdateInstallPhase
     /// 0...1。nilの段階は不確定表示にする。

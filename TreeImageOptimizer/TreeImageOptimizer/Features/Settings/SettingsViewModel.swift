@@ -40,6 +40,13 @@ final class SettingsViewModel {
     var wallpaper: String = WallpaperSelection.noneName {
         didSet { save() }
     }
+    /// 背景画像フォルダの絶対パス。入力途中の値では一覧を再読み込みせず、保存だけを行う。
+    /// 再読み込みは確定時（applyWallpaperFolderPath）と更新ボタン・画面表示時のみに限定する。
+    /// Why not didSetで再読み込みするか: テキストフィールドから1文字ずつ書き換えると
+    /// 存在しない途中パスで選択中の壁紙が背景無しへリセット・保存されてしまうため。
+    var wallpaperFolderPath: String = WallpaperService.defaultFolderPath {
+        didSet { save() }
+    }
     var wallpaperRandom: Bool = false {
         didSet {
             save()
@@ -195,7 +202,7 @@ final class SettingsViewModel {
         let paths = AppPaths()
         self.store = store ?? SettingsStore(paths: paths)
         self.soundService = soundService ?? SoundService(paths: paths)
-        self.wallpaperService = wallpaperService ?? WallpaperService(paths: paths)
+        self.wallpaperService = wallpaperService ?? WallpaperService()
         self.notificationService = notificationService ?? NotificationService()
         load()
     }
@@ -235,10 +242,11 @@ final class SettingsViewModel {
         )
         successSoundRandom = s.successSoundRandom
         errorSoundRandom = s.errorSoundRandom
-        // プルダウン先頭に「背景無し」を追加する。
-        wallpapers =
-            [WallpaperOption(name: WallpaperSelection.noneName, isBundled: false)]
-            + wallpaperService.listWallpapers()
+        // フォルダを先に確定させてから一覧を作る（先頭は背景無し）。
+        // 保存値が空ならOSの写真フォルダを初期値として確定する。
+        wallpaperFolderPath =
+            s.wallpaperFolderPath.isEmpty ? WallpaperService.defaultFolderPath : s.wallpaperFolderPath
+        reloadWallpapers()
         wallpaper = wallpaperService.resolveSelected(s.wallpaper, options: wallpapers)
         // シャッフル設定を復元する。wallpapers設定後に代入し、タイマーが候補を参照できるようにする。
         wallpaperRandom = s.wallpaperRandom
@@ -260,6 +268,7 @@ final class SettingsViewModel {
         updated.settings.appearance = appearance
         updated.settings.fontSize = fontSize
         updated.settings.wallpaper = wallpaper
+        updated.settings.wallpaperFolderPath = wallpaperFolderPath
         updated.settings.wallpaperOpacity = wallpaperOpacity
         updated.settings.wallpaperBackgroundColor = wallpaperBackgroundColorHex
         updated.settings.wallpaperRandom = wallpaperRandom
@@ -280,10 +289,36 @@ final class SettingsViewModel {
         try? store.save(updated)
     }
 
+    /// 現在設定されている背景画像フォルダ。空文字のときはOSの写真フォルダを使う。
+    var wallpaperFolderURL: URL {
+        let path = wallpaperFolderPath.isEmpty ? WallpaperService.defaultFolderPath : wallpaperFolderPath
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    /// 背景画像フォルダを確定して一覧を再読み込みする。フォルダ選択とパス確定時に呼ぶ。
+    func applyWallpaperFolderPath(_ path: String) {
+        wallpaperFolderPath = path
+        reloadWallpapers()
+    }
+
+    /// 背景画像フォルダを再列挙する。フォルダ変更確定時と更新ボタン、画面表示時から呼ぶ。
+    /// 追加されたファイルは次回選択可能になり、消えた選択中ファイルは背景無しへ戻る。
+    /// 列挙に失敗した場合は現在の選択を保持する（未マウント等の一時的な失敗で選択を失わないため）。
+    func reloadWallpapers() {
+        guard let files = wallpaperService.listWallpapers(in: wallpaperFolderURL) else {
+            if wallpapers.isEmpty {
+                wallpapers = [WallpaperOption(name: WallpaperSelection.noneName)]
+            }
+            return
+        }
+        wallpapers = [WallpaperOption(name: WallpaperSelection.noneName)] + files
+        wallpaper = wallpaperService.resolveSelected(wallpaper, options: wallpapers)
+    }
+
     /// 表示用の壁紙URLを解決する。「背景無し」選択時はnilを返す。
     func wallpaperFileURL() -> URL? {
         if wallpaper == WallpaperSelection.noneName { return nil }
-        return wallpaperService.fileURL(for: wallpaper)
+        return wallpaperService.fileURL(for: wallpaper, in: wallpaperFolderURL)
     }
 
     /// ランダム設定に応じてシャッフルタイマーを起動/停止する。
@@ -300,9 +335,9 @@ final class SettingsViewModel {
         }
     }
 
-    /// ユーザー壁紙の中からランダムに1枚を選択する。同梱壁紙は対象外。
+    /// 背景画像フォルダの壁紙の中からランダムに1枚を選択する。
     private func performWallpaperShuffle() {
-        let candidates = wallpapers.filter { !$0.isBundled && $0.name != WallpaperSelection.noneName }
+        let candidates = wallpapers.filter { $0.name != WallpaperSelection.noneName }
         guard let chosen = candidates.randomElement() else { return }
         wallpaper = chosen.name
     }

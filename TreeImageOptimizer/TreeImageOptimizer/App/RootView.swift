@@ -11,11 +11,12 @@ private let appearanceLogger = Logger(
 /// 背景画像切替のクロスフェード時間（秒）。
 private let wallpaperCrossfadeSeconds: Double = 0.5
 
-/// Finder風の左サイドナビ＋右コンテンツ。
+/// 最上段タブ＋コンテンツ。設定とAboutはダイアログで開く。
 /// 背景に設定画面で選んだ壁紙（不透明度・背景色付き）を表示し、選択言語を適用する。
 /// 更新結果のダイアログは常時表示のここで出す（メニュー操作時も前面に表示するため）。
 struct RootView: View {
-    @State private var navigation: SidebarNavigation
+    @State private var navigation: MainNavigation
+    @Bindable var settingsDialog: SettingsDialogState
     @State private var settings: SettingsViewModel
     @State private var updateCheck: UpdateCheckController
     @State private var toolsUpdate: ToolsUpdateController
@@ -28,7 +29,8 @@ struct RootView: View {
     @State private var lastWallpaperChangeDate = Date.distantPast
 
     init(
-        navigation: SidebarNavigation = SidebarNavigation(),
+        navigation: MainNavigation = MainNavigation(),
+        settingsDialog: SettingsDialogState = SettingsDialogState(),
         settings: SettingsViewModel = SettingsViewModel(),
         updateCheck: UpdateCheckController = UpdateCheckController(),
         toolsUpdate: ToolsUpdateController = ToolsUpdateController(),
@@ -37,6 +39,7 @@ struct RootView: View {
         easyConvertJobStore: EasyConvertJobStore = EasyConvertJobStore()
     ) {
         _navigation = State(initialValue: navigation)
+        self.settingsDialog = settingsDialog
         _settings = State(initialValue: settings)
         _updateCheck = State(initialValue: updateCheck)
         _toolsUpdate = State(initialValue: toolsUpdate)
@@ -47,70 +50,15 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            NavigationSplitView {
-                VStack(alignment: .leading, spacing: 0) {
-                    List(SidebarSelection.allCases, selection: $navigation.selection) { item in
-                        NavigationLink(value: item) {
-                            HStack(spacing: 6) {
-                                Label {
-                                    Text(item.title(language: settings.language))
-                                        .font(AppTheme.font(.body, scale: fontScale))
-                                } icon: {
-                                    // 実行中はアイコンをローディング表示に切り替える。
-                                    // 終了すれば `isRunning` が戻り元のアイコンに戻る。
-                                    if isItemRunning(item) {
-                                        SidebarLoadingIcon()
-                                    } else {
-                                        Image(systemName: item.systemImage)
-                                    }
-                                }
-                                // 一括変換の実行中は右端に進捗%を表示する。
-                                // 終了すれば非表示になる。かんたん変換は1ファイルのため%は出さない。
-                                if item == .convert, convertJobStore.isRunning {
-                                    Spacer()
-                                    Text(convertProgressLabel)
-                                        .font(AppTheme.font(.caption, scale: fontScale))
-                                        .foregroundStyle(Color.accentColor)
-                                }
-                            }
-                            .padding(.vertical, 8)
-                            // 実行中は行の下端の最背面に細いリニアバーを表示する。
-                            // 背景配置のためレイアウトに参加せず行の高さは変わらない。
-                            // 一括変換は進捗連動の確定バー、かんたん変換は不確定バー。
-                            .background(alignment: .bottom) {
-                                VStack(spacing: 0) {
-                                    Spacer(minLength: 0)
-                                    if item == .convert, convertJobStore.isRunning {
-                                        DeterminateLinearBar(progress: convertJobStore.progressPercent)
-                                    } else if item == .easyConvert, easyConvertJobStore.isRunning {
-                                        IndeterminateLinearBar()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .navigationSplitViewColumnWidth(min: 150, ideal: 180)
-                }
-            } detail: {
+            backgroundColor
+            backgroundImage
+            VStack(spacing: 0) {
+                topTabBar
                 ZStack {
-                    backgroundColor
-                    backgroundImage
                     detailContent
-                        .padding(.top, 12)
+                        .padding(.top, 8)
                 }
-                .overlay(alignment: .topTrailing) {
-                    UpdateCardsToolbar(
-                        updateCheck: updateCheck,
-                        toolsUpdate: toolsUpdate,
-                        toolsReady: bootstrap.isReady,
-                        updatesEnabled: !convertJobStore.isRunning && !easyConvertJobStore.isRunning,
-                        language: settings.language,
-                        fontScale: fontScale,
-                        colorScheme: appearanceScheme
-                    )
-                    .padding(.top, 4)
-                    .padding(.trailing, 12)
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .environment(\.locale, settings.effectiveLocale)
             .preferredColorScheme(appearanceScheme)
@@ -132,8 +80,29 @@ struct RootView: View {
                 }
             }
             .disabled(!bootstrap.isReady)
+            if settingsDialog.isPresented {
+                settingsDialogOverlay
+            }
             if !bootstrap.isReady {
                 bootstrapOverlay
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    settingsDialog.open(.basic)
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .help(L10n.string("nav.settings", language: settings.language))
+                .disabled(!bootstrap.isReady)
+                Button {
+                    settingsDialog.open(.about)
+                } label: {
+                    Image(systemName: "info.circle")
+                }
+                .help(L10n.string("nav.about", language: settings.language))
+                .disabled(!bootstrap.isReady)
             }
         }
         .onChange(of: settings.appearance) {
@@ -294,17 +263,16 @@ struct RootView: View {
         AppTheme.fontScale(for: settings.fontSize)
     }
 
-    /// サイドナビの一括変換メニュー右端に表示する進捗%。
+    /// 上段タブの一括変換ラベル右に表示する進捗%。
     private var convertProgressLabel: String {
         "\(Int(convertJobStore.progressPercent))%"
     }
 
-    /// 実行中のメニューはアイコンをローディング表示に切り替える。
-    private func isItemRunning(_ item: SidebarSelection) -> Bool {
+    /// 実行中のタブはアイコンをローディング表示に切り替える。
+    private func isItemRunning(_ item: MainTab) -> Bool {
         switch item {
         case .convert: return convertJobStore.isRunning
         case .easyConvert: return easyConvertJobStore.isRunning
-        case .settings, .about: return false
         }
     }
 
@@ -412,6 +380,116 @@ struct RootView: View {
 }
 
 extension RootView {
+    /// 最上段タブ。変換系画面だけを並べ、実行中はアイコンと進捗で状態を示す。
+    private var topTabBar: some View {
+        HStack(spacing: 4) {
+            ForEach(MainTab.allCases) { item in
+                let selected = navigation.selection == item
+                Button {
+                    navigation.selection = item
+                } label: {
+                    HStack(spacing: 6) {
+                        if isItemRunning(item) {
+                            TabLoadingIcon(tint: selected ? .white : .accentColor)
+                        } else {
+                            Image(systemName: item.systemImage)
+                        }
+                        Text(item.title(language: settings.language))
+                            .font(AppTheme.font(.body, scale: fontScale))
+                        if item == .convert, convertJobStore.isRunning {
+                            Text(convertProgressLabel)
+                                .font(AppTheme.font(.caption, scale: fontScale))
+                                .foregroundStyle(selected ? Color.white : Color.accentColor)
+                        }
+                    }
+                    .fontWeight(selected ? .semibold : .regular)
+                    .foregroundStyle(selected ? Color.white : Color.primary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    // モードタブと統一し、選択中はテーマカラーのベタ塗りに白文字で示す。
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
+                    )
+                    .overlay(alignment: .bottom) {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            if item == .convert, convertJobStore.isRunning {
+                                DeterminateLinearBar(
+                                    progress: convertJobStore.progressPercent,
+                                    tint: selected ? .white : .accentColor)
+                            } else if item == .easyConvert, easyConvertJobStore.isRunning {
+                                IndeterminateLinearBar(tint: selected ? .white : .accentColor)
+                            }
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+            UpdateCardsToolbar(
+                updateCheck: updateCheck,
+                toolsUpdate: toolsUpdate,
+                toolsReady: bootstrap.isReady,
+                updatesEnabled: !convertJobStore.isRunning && !easyConvertJobStore.isRunning,
+                language: settings.language,
+                fontScale: fontScale,
+                colorScheme: appearanceScheme
+            )
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .bottom) {
+            Divider()
+        }
+    }
+
+    /// 設定ダイアログのオーバーレイ表示。
+    /// シートはモーダルでダイアログ外を押しても閉じないため、背景のタップで閉じる形にする。
+    private var settingsDialogOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    settingsDialog.close()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(L10n.string("a.close", language: settings.language)))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction {
+                    settingsDialog.close()
+                }
+
+            SettingsDialogView(
+                state: settingsDialog,
+                settings: settings,
+                controller: updateCheck,
+                toolsUpdate: toolsUpdate,
+                updatesEnabled: !convertJobStore.isRunning && !easyConvertJobStore.isRunning
+            )
+            .environment(\.locale, settings.effectiveLocale)
+            .preferredColorScheme(appearanceScheme)
+            .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
+            .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
+            .onExitCommand {
+                settingsDialog.close()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+    }
+
     @ViewBuilder
     private var detailContent: some View {
         switch navigation.selection {
@@ -425,14 +503,6 @@ extension RootView {
             EasyConvertView(
                 jobStore: easyConvertJobStore,
                 toolsReady: bootstrap.isReady && !toolsUpdate.isInstalling)
-        case .settings:
-            SettingsView(viewModel: settings)
-        case .about:
-            AboutView(
-                controller: updateCheck,
-                toolsUpdate: toolsUpdate,
-                updatesEnabled: !convertJobStore.isRunning && !easyConvertJobStore.isRunning
-            )
         }
     }
 
@@ -457,12 +527,14 @@ private struct OutgoingWallpaper {
 
 /// 実行中メニュー用のローディングアイコン。テーマカラーで回転表示する。
 /// `ProgressView` のスピナーはmacOSで着色が効かないため、SF Symbolsで自前表示する。
-private struct SidebarLoadingIcon: View {
+private struct TabLoadingIcon: View {
+    /// アイコンの色。ベタ塗りの選択タブ上では白、それ以外ではテーマカラーを渡す。
+    var tint: Color = .accentColor
     @State private var spinning = false
 
     var body: some View {
         Image(systemName: "arrow.triangle.2.circlepath")
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(tint)
             .rotationEffect(.degrees(spinning ? 360 : 0))
             .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: spinning)
             .onAppear { spinning = true }
@@ -523,13 +595,11 @@ private struct IndeterminateLinearBar: View {
     }
 }
 
-extension SidebarSelection {
+extension MainTab {
     fileprivate func title(language: String) -> String {
         switch self {
         case .convert: return L10n.string("nav.convert", language: language)
         case .easyConvert: return L10n.string("nav.easyConvert", language: language)
-        case .settings: return L10n.string("nav.settings", language: language)
-        case .about: return L10n.string("nav.about", language: language)
         }
     }
 
@@ -537,8 +607,6 @@ extension SidebarSelection {
         switch self {
         case .convert: return "photo.badge.arrow.down"
         case .easyConvert: return "wand.and.stars"
-        case .settings: return "gearshape"
-        case .about: return "info.circle"
         }
     }
 }

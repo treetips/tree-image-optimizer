@@ -36,14 +36,18 @@ struct AboutView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                applicationCard
-                updateCard
-                versionsCard
-            }
-            .padding()
+            content
         }
-        .navigationTitle(t("a.navTitle"))
+    }
+
+    /// ScrollViewの中身。スナップショット撮影でScrollViewを介さず直接描画できるよう切り出す。
+    var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            applicationCard
+            updateCard
+            versionsCard
+        }
+        .padding()
     }
 
     private var updateCard: some View {

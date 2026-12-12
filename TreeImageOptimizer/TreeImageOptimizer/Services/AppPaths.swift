@@ -37,11 +37,6 @@ struct AppPaths: Sendable {
         configDirectoryURL.appendingPathComponent("settings.json", isDirectory: false)
     }
 
-    /// ユーザー配置の壁紙ディレクトリ。
-    var userWallpaperURL: URL {
-        configDirectoryURL.appendingPathComponent("wallpaper", isDirectory: true)
-    }
-
     /// ユーザー配置のサウンド基準ディレクトリ。
     var userSoundsURL: URL {
         configDirectoryURL.appendingPathComponent("sounds", isDirectory: true)

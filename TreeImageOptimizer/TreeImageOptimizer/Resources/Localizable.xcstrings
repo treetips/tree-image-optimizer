@@ -2768,13 +2768,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place image files under .config/tree-image-optimizer/wallpaper to select your own wallpaper."
+            "value" : "Select from the image files in the wallpaper folder."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".config/tree-image-optimizer/wallpaper 配下に背景画像ファイルを配置すると、自分が用意したファイルを選択することができます。"
+            "value" : "背景画像フォルダに配置した画像ファイルから選択します。"
           }
         }
       }
@@ -3013,6 +3013,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "背景画像"
+          }
+        }
+      }
+    },
+    "s.refreshWallpapers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh List"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧を更新"
+          }
+        }
+      }
+    },
+    "s.wallpaperFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallpaper Folder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景画像フォルダ"
+          }
+        }
+      }
+    },
+    "s.wallpaperFolderHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images in the wallpaper folder appear in the wallpaper menu. Use the refresh button after adding files to reload the list."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景画像フォルダ内の画像ファイルが背景画像プルダウンに表示されます。フォルダにファイルを追加した場合は更新ボタンで一覧を再読み込みできます。"
           }
         }
       }

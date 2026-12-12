@@ -7,12 +7,20 @@ private let bgHexLogger = Logger(
     category: "bghex"
 )
 
-/// 設定画面。
+/// 設定グループ。ダイアログの左メニューの単位と対応する。
+enum SettingsGroup {
+    case basic
+    case action
+}
+
+/// 設定画面。group を指定した場合はそのグループのカードだけを表示する。
 struct SettingsView: View {
     @State private var viewModel: SettingsViewModel
+    private let group: SettingsGroup?
 
-    init(viewModel: SettingsViewModel = SettingsViewModel()) {
+    init(viewModel: SettingsViewModel = SettingsViewModel(), group: SettingsGroup? = nil) {
         _viewModel = State(initialValue: viewModel)
+        self.group = group
     }
 
     @Environment(\.locale) private var locale
@@ -20,6 +28,8 @@ struct SettingsView: View {
     private func t(_ key: String) -> String { L10n.string(key, language: lang) }
 
     @State private var bgHexDraft = ""
+    // 背景画像フォルダの入力ドラフト。確定（フォルダ選択・Enter）まで ViewModel へ反映しない。
+    @State private var wallpaperFolderDraft = ""
     @State private var bgHexInvalid = false
     @State private var bgHexFieldID = UUID()
 
@@ -54,9 +64,29 @@ struct SettingsView: View {
         )
     }
 
+    /// 背景画像フォルダ選択ダイアログを開く。選んだフォルダは設定へ保存され、一覧も再読み込みされる。
+    private func selectWallpaperFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = viewModel.wallpaperFolderURL
+        if panel.runModal() == .OK, let url = panel.url {
+            viewModel.applyWallpaperFolderPath(url.path)
+            wallpaperFolderDraft = url.path
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            content
+        }
+    }
+
+    /// ScrollViewの中身。スナップショット撮影でScrollViewを介さず直接描画できるよう切り出す。
+    var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if group != .basic {
                 GlassCard {
 
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -128,7 +158,9 @@ struct SettingsView: View {
                     Text(t("s.group.action")).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
+            }
 
+            if group != .action {
                 GlassCard {
 
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -208,6 +240,35 @@ struct SettingsView: View {
                                 }
                                 Spacer()
                             }
+                        }
+                        GridRow {
+                            Text(t("s.wallpaperFolder")).appFont(.headline)
+                            HStack {
+                                TextField(t("s.wallpaperFolder"), text: $wallpaperFolderDraft)
+                                    .appFont(.body)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onSubmit {
+                                        viewModel.applyWallpaperFolderPath(wallpaperFolderDraft)
+                                    }
+                                Button {
+                                    selectWallpaperFolder()
+                                } label: {
+                                    Text(t("c.folderButton")).appFont(.body)
+                                }
+                                Button {
+                                    viewModel.reloadWallpapers()
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.refreshWallpapers"))
+                                Spacer()
+                                HelpPopover(text: t("s.wallpaperFolderHelp"))
+                            }
+                        }
+                        .onAppear {
+                            // フォルダへ外部から追加されたファイルを、画面を開いた時点で一覧へ反映する。
+                            wallpaperFolderDraft = viewModel.wallpaperFolderPath
+                            viewModel.reloadWallpapers()
                         }
                         GridRow {
                             Text(t("s.wallpaper")).appFont(.headline)
@@ -293,11 +354,12 @@ struct SettingsView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .padding()
         }
-        .navigationTitle(t("s.navTitle"))
+        .padding()
     }
+}
 
+extension SettingsView {
     private func wallpaperLabel(for option: WallpaperOption) -> String {
         if option.name == WallpaperSelection.noneName {
             return t("s.none")
