@@ -41,6 +41,9 @@ final class UpdateCheckController {
     var restartErrorDialog: String?
     /// ヘッダーの更新カード。起動時のサイレント確認と手動確認の結果を反映する。
     var card: UpdateCard?
+    /// 再起動待ちカードを閉じるボタンで隠したか。カード自体は残すため、
+    /// About画面からの再起動は引き続き可能にする。
+    var readyCardDismissed = false
 
     /// 再起動待ちの間は、更新確認で緑色の完了カードを上書きしない。
     var isReadyToRestart: Bool {
@@ -162,6 +165,7 @@ final class UpdateCheckController {
         hideCardTask?.cancel()
         hideCardTask = nil
         card = nil
+        readyCardDismissed = false
     }
 
     /// About画面のボタンとメニューバーの手動確認。
@@ -235,6 +239,7 @@ final class UpdateCheckController {
                 // 以後はカードの「アプリ再起動する」から配置と起動を切り替える。
                 knownAvailableUpdate = nil
                 availabilityCheckFailed = false
+                readyCardDismissed = false
                 card = .readyToRestart(staged, info)
                 message = L10n.string("a.restartReadyMsg", language: lang)
             } catch {
@@ -273,6 +278,8 @@ final class UpdateCheckController {
                 isRestarting = false
                 if let installedAppURL {
                     // 配置は済んでいるため、再ダウンロードさせず起動だけを再試行できる。
+                    // 閉じられていたカードも、失敗時は再試行できるよう戻す。
+                    readyCardDismissed = false
                     card = .readyToRestart(installedAppURL, info)
                 } else {
                     card = .installFailed(info)

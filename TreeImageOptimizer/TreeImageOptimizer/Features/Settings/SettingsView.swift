@@ -30,6 +30,9 @@ struct SettingsView: View {
     @State private var bgHexDraft = ""
     // 背景画像フォルダの入力ドラフト。確定（フォルダ選択・Enter）まで ViewModel へ反映しない。
     @State private var wallpaperFolderDraft = ""
+    // サウンドフォルダの入力ドラフト。確定（フォルダ選択・Enter）まで ViewModel へ反映しない。
+    @State private var successFolderDraft = ""
+    @State private var errorFolderDraft = ""
     @State private var bgHexInvalid = false
     @State private var bgHexFieldID = UUID()
 
@@ -77,6 +80,23 @@ struct SettingsView: View {
         }
     }
 
+    /// 成功時・失敗時サウンドフォルダの選択ダイアログ。選んだフォルダは保存され、一覧も再読み込みされる。
+    private func selectSoundFolder(success: Bool) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = success ? viewModel.successSoundFolderURL : viewModel.errorSoundFolderURL
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if success {
+            viewModel.applySuccessSoundFolderPath(url.path)
+            successFolderDraft = url.path
+        } else {
+            viewModel.applyErrorSoundFolderPath(url.path)
+            errorFolderDraft = url.path
+        }
+    }
+
     var body: some View {
         ScrollView {
             content
@@ -105,6 +125,34 @@ struct SettingsView: View {
                             .gridCellColumns(2)
                         }
                         GridRow {
+                            Text(t("s.successSoundFolder")).appFont(.body)
+                            HStack {
+                                TextField(t("s.successSoundFolder"), text: $successFolderDraft)
+                                    .appFont(.body)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onSubmit {
+                                        viewModel.applySuccessSoundFolderPath(successFolderDraft)
+                                    }
+                                Button {
+                                    selectSoundFolder(success: true)
+                                } label: {
+                                    Text(t("c.folderButton")).appFont(.body)
+                                }
+                                Button {
+                                    viewModel.reloadSuccessSounds()
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.refreshWallpapers"))
+                                Spacer()
+                                HelpPopover(text: t("s.successSoundFolderHelp"))
+                            }
+                        }
+                        .onAppear {
+                            successFolderDraft = viewModel.successSoundFolderPath
+                            viewModel.reloadSuccessSounds()
+                        }
+                        GridRow {
                             Text(t("s.successSound")).appFont(.body)
                             HStack {
                                 Picker(t("s.successSound"), selection: $viewModel.successSound) {
@@ -127,6 +175,34 @@ struct SettingsView: View {
                                 Spacer()
                                 HelpPopover(text: t("s.help.successSound"))
                             }
+                        }
+                        GridRow {
+                            Text(t("s.errorSoundFolder")).appFont(.body)
+                            HStack {
+                                TextField(t("s.errorSoundFolder"), text: $errorFolderDraft)
+                                    .appFont(.body)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onSubmit {
+                                        viewModel.applyErrorSoundFolderPath(errorFolderDraft)
+                                    }
+                                Button {
+                                    selectSoundFolder(success: false)
+                                } label: {
+                                    Text(t("c.folderButton")).appFont(.body)
+                                }
+                                Button {
+                                    viewModel.reloadErrorSounds()
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.refreshWallpapers"))
+                                Spacer()
+                                HelpPopover(text: t("s.errorSoundFolderHelp"))
+                            }
+                        }
+                        .onAppear {
+                            errorFolderDraft = viewModel.errorSoundFolderPath
+                            viewModel.reloadErrorSounds()
                         }
                         GridRow {
                             Text(t("s.errorSound")).appFont(.body)

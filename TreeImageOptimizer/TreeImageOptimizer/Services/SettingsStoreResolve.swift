@@ -39,7 +39,12 @@ extension SettingsStore {
             appearance: appearanceValue(json["appearance"], fallback: defaults.appearance, mark: mark),
             fontSize: fontSizeValue(json["fontSize"], fallback: defaults.fontSize, mark: mark),
             wallpaper: stringValue(json["wallpaper"], fallback: defaults.wallpaper, mark: mark),
-            wallpaperFolderPath: wallpaperFolderPathValue(json, defaults: defaults, mark: mark),
+            wallpaperFolderPath: folderPathValue(
+                json["wallpaperFolderPath"], fallback: defaults.wallpaperFolderPath, mark: mark),
+            successSoundFolderPath: folderPathValue(
+                json["successSoundFolderPath"], fallback: defaults.successSoundFolderPath, mark: mark),
+            errorSoundFolderPath: folderPathValue(
+                json["errorSoundFolderPath"], fallback: defaults.errorSoundFolderPath, mark: mark),
             wallpaperOpacity: doubleValue(
                 json["wallpaperOpacity"], min: 0, max: 1, fallback: defaults.wallpaperOpacity, mark: mark),
             wallpaperBackgroundColor: colorValue(
@@ -62,15 +67,13 @@ extension SettingsStore {
         )
     }
 
-    /// 背景画像フォルダ。空文字はOSの写真フォルダを表すため、欠落と空文字を区別せず既定で扱う。
+    /// フォルダパス。空文字は既定フォルダを表すため、欠落と空文字を区別せず既定の意味で扱う。
     /// 値が文字列でない場合だけ補正として記録する。
-    private func wallpaperFolderPathValue(
-        _ json: [String: Any], defaults: ScreenSettings, mark: () -> Void
-    ) -> String {
-        guard let raw = json["wallpaperFolderPath"] else { return defaults.wallpaperFolderPath }
+    private func folderPathValue(_ raw: Any?, fallback: String, mark: () -> Void) -> String {
+        guard let raw else { return fallback }
         guard let value = raw as? String else {
             mark()
-            return defaults.wallpaperFolderPath
+            return fallback
         }
         return value
     }

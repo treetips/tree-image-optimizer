@@ -37,13 +37,17 @@ final class ConversionCompletionService {
                 allSuccess ? "notify.success" : "notify.failure", language: language)
             await notificationService.notify(body: body)
         }
+        let folderURL = soundService.userFolder(
+            path: allSuccess ? settings.successSoundFolderPath : settings.errorSoundFolderPath,
+            success: allSuccess)
         guard settings.playSound,
             let option = soundService.resolvePlaybackOption(
                 success: allSuccess,
                 name: allSuccess ? settings.successSound : settings.errorSound,
-                random: allSuccess ? settings.successSoundRandom : settings.errorSoundRandom
+                random: allSuccess ? settings.successSoundRandom : settings.errorSoundRandom,
+                userFolderURL: folderURL
             ),
-            let player = soundService.makePlayer(for: option)
+            let player = soundService.makePlayer(for: option, userFolderURL: folderURL)
         else { return }
         audioPlayer = player
         player.play()

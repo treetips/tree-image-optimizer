@@ -28,6 +28,14 @@ final class SettingsViewModel {
     }
     var successSounds: [SoundOption] = []
     var errorSounds: [SoundOption] = []
+    /// 成功時サウンドフォルダの絶対パス。入力途中の値では再読み込みせず、保存だけを行う。
+    var successSoundFolderPath: String = "" {
+        didSet { save() }
+    }
+    /// 失敗時サウンドフォルダの絶対パス。入力途中の値では再読み込みせず、保存だけを行う。
+    var errorSoundFolderPath: String = "" {
+        didSet { save() }
+    }
     var language: String = "" {
         didSet { save() }
     }
@@ -225,21 +233,17 @@ final class SettingsViewModel {
         fontSize = s.fontSize
         wallpaperOpacity = s.wallpaperOpacity
         wallpaperBackgroundColorHex = s.wallpaperBackgroundColor
-        // 一覧取得はディスク列挙を伴うため1回にまとめて使い回す。起動時の重複I/Oを避ける。
-        let successOptions = soundService.listSounds(success: true)
-        let errorOptions = soundService.listSounds(success: false)
-        successSounds = successOptions.map {
-            SoundOption(name: $0.name, isBundled: $0.isBundled)
-        }
-        errorSounds = errorOptions.map {
-            SoundOption(name: $0.name, isBundled: $0.isBundled)
-        }
-        successSound = soundService.resolveSelected(
-            s.successSound, options: successOptions
-        )
-        errorSound = soundService.resolveSelected(
-            s.errorSound, options: errorOptions
-        )
+        successSoundFolderPath =
+            s.successSoundFolderPath.isEmpty
+            ? soundService.defaultUserFolder(success: true).path : s.successSoundFolderPath
+        errorSoundFolderPath =
+            s.errorSoundFolderPath.isEmpty
+            ? soundService.defaultUserFolder(success: false).path : s.errorSoundFolderPath
+        let successReadable = reloadSuccessSounds()
+        successSound = resolveLoadedSound(
+            stored: s.successSound, options: successSounds, folderReadable: successReadable)
+        let errorReadable = reloadErrorSounds()
+        errorSound = resolveLoadedSound(stored: s.errorSound, options: errorSounds, folderReadable: errorReadable)
         successSoundRandom = s.successSoundRandom
         errorSoundRandom = s.errorSoundRandom
         // フォルダを先に確定させてから一覧を作る（先頭は背景無し）。
@@ -262,6 +266,8 @@ final class SettingsViewModel {
         updated.settings.playSound = playSound
         updated.settings.successSound = successSound
         updated.settings.errorSound = errorSound
+        updated.settings.successSoundFolderPath = successSoundFolderPath
+        updated.settings.errorSoundFolderPath = errorSoundFolderPath
         updated.settings.successSoundRandom = successSoundRandom
         updated.settings.errorSoundRandom = errorSoundRandom
         updated.settings.language = language
@@ -361,12 +367,77 @@ final class SettingsViewModel {
         wallpaperShuffleTimer?.invalidate()
     }
 
+    /// 現在の実効サウンドフォルダ（成功・失敗）。
+    var successSoundFolderURL: URL {
+        soundService.userFolder(path: successSoundFolderPath, success: true)
+    }
+
+    var errorSoundFolderURL: URL {
+        soundService.userFolder(path: errorSoundFolderPath, success: false)
+    }
+
+    /// 成功時サウンドフォルダを確定して一覧を再読み込みする。
+    func applySuccessSoundFolderPath(_ path: String) {
+        successSoundFolderPath = path
+        _ = reloadSuccessSounds()
+    }
+
+    /// 失敗時サウンドフォルダを確定して一覧を再読み込みする。
+    func applyErrorSoundFolderPath(_ path: String) {
+        errorSoundFolderPath = path
+        _ = reloadErrorSounds()
+    }
+
+    /// 成功時サウンド一覧を再読み込みする。列挙に失敗した場合は現在の選択を保持して false を返す。
+    @discardableResult
+    func reloadSuccessSounds() -> Bool {
+        guard let userFiles = soundService.listUser(in: successSoundFolderURL) else {
+            if successSounds.isEmpty {
+                successSounds = soundService.listBundled(folder: "success")
+            }
+            return false
+        }
+        successSounds = soundService.listBundled(folder: "success") + userFiles
+        successSound = soundService.resolveSelected(successSound, options: successSounds)
+        return true
+    }
+
+    /// 失敗時サウンド一覧を再読み込みする。列挙に失敗した場合は現在の選択を保持して false を返す。
+    @discardableResult
+    func reloadErrorSounds() -> Bool {
+        guard let userFiles = soundService.listUser(in: errorSoundFolderURL) else {
+            if errorSounds.isEmpty {
+                errorSounds = soundService.listBundled(folder: "error")
+            }
+            return false
+        }
+        errorSounds = soundService.listBundled(folder: "error") + userFiles
+        errorSound = soundService.resolveSelected(errorSound, options: errorSounds)
+        return true
+    }
+
     private func play(name: String, success: Bool) {
-        let options = soundService.listSounds(success: success)
-        guard let option = options.first(where: { $0.name == name }),
-            let player = soundService.makePlayer(for: option)
+        let folderURL = success ? successSoundFolderURL : errorSoundFolderURL
+        guard
+            let option = soundService.resolvePlaybackOption(
+                success: success, name: name, random: false, userFolderURL: folderURL),
+            let player = soundService.makePlayer(for: option, userFolderURL: folderURL)
         else { return }
         audioPlayer = player
         player.play()
+    }
+}
+
+extension SettingsViewModel {
+    /// 読み込み時の選択名を解決する。
+    /// 旧形式のフルパス既定値はファイル名へ正規化し、フォルダが読めた場合は一覧で補正する。
+    /// 読めない場合は、ファイル名が同梱一覧にあればそれへ寄せ、無ければ選択を保持する
+    /// （一時的に読めなかっただけでユーザーの選択を上書きしないため）。
+    private func resolveLoadedSound(stored: String, options: [SoundOption], folderReadable: Bool) -> String {
+        let name = (stored as NSString).lastPathComponent
+        if folderReadable {
+            return soundService.resolveSelected(name, options: options)
+        }
+        return name
     }
 }
