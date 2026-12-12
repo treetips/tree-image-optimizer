@@ -25,9 +25,7 @@ Releaseではツール単位のZIPとして配布します。
 
 - [Gitプロジェクトのzipファイル](https://github.com/upscayl/custom-models/archive/refs/heads/main.zip)
   からダウンロードし、解凍したものを配置します。
-
 - `tools/upscal/models/` 配下に `.bin` と `.param` のペアを配置します。
-
 - モデルは全ファイルを配置します。
 
   ```text
@@ -48,7 +46,6 @@ Releaseではツール単位のZIPとして配布します。
 
 - [GitHub Releasesの20220728タグ](https://github.com/nihui/realcugan-ncnn-vulkan/releases/tag/20220728)
   の `realcugan-ncnn-vulkan-20220728-macos.zip` を使用します。
-
 - `tools/realcugan/` に次の構成で配置します。
 
   ```text
@@ -60,11 +57,8 @@ Releaseではツール単位のZIPとして配布します。
   ```
 
 - ZIPに含まれる `models-se` をそのまま配置します。
-
 - ライセンスファイル（`LICENSE`、nihuiのMIT）も配置します。
-
 - `.version` にバージョン（例: `realcugan-ncnn-vulkan-20220728`）を書きます。
-
 - 起動時に未配置なら、まず開発用 `tools/` コピーからの修復を試し、使えない場合は `tools-latest` からダウンロードして修復します。
 
 ## JPEG（jpegoptim）
