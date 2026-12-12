@@ -78,3 +78,6 @@ lib/l10n/generated/
 
 # ADR（ローカルでのみ管理する。実装完了後にdocs/designへ移行して削除する）
 /docs/adr/
+
+# コードレビュー結果（記録せず、git管理しない）
+/docs/code-review/
