@@ -8,7 +8,12 @@
 - APIキーはKeychainに置き、設定からは `api_key_cmd` で読みます。接続設定（プロバイダ・モデル）は各自のローカル設定に置きます。共有するのはレビュー観点とこの手順だけです。
 - `ocr` の導入は `brew install open-code-review` です。
 - 接続はカスタムプロバイダとして登録します。URLは `https://opencode.ai/inference/go/openai/v1`、プロトコルは `openai` です。`extra_headers` に `x-opencode-session` を指定します。
-- 既定モデルは `deepseek-v4.1-flash` とし、重要な差分では `deepseek-v4-pro` に切り替えます。レビューコメントの言語は日本語に設定します。
+
+## モデルの選定ルール
+
+1. DeepSeekのFlash系の最新バージョンの無料モデルを使う。 無料モデルは `--effort` は常に最低にしてトークン消費を抑える。
+2. DeepSeekのFlash系の最新バージョンの有料モデルを使う。 `--effort` は `high` で固定する。
+3. 他の使えるFreeモデルを順次試す。
 
 ## 運用
 
@@ -24,5 +29,4 @@
 
 ## レビュー結果
 
-- レビュー結果は記録せず、git管理しない（`.gitignore` の `/docs/code-review/` 対象）。
-- レビュー時にログファイルや結果ディレクトリは作らない。指摘への対応はコードとコミット／PR本文に反映する。
+- レビュー時にログファイルや結果ディレクトリは作らない。指摘への対応はコミットに反映する。
