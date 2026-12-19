@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SwiftUI
 
 /// かんたん画像変換画面。ドロップした画像を即座に変換する。
