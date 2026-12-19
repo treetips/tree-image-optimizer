@@ -1,0 +1,119 @@
+name: Security
+
+# ソーススキャン系ツールを ubuntu ランナーで実行し、Xcode ビルドには依存させない。
+# Why not ZAP か: 本プロジェクトはサーバーを提供しない macOS GUI アプリのため、
+# DAST の対象 URL が存在しない。osv-scanner は現状 Package.resolved が無く
+# （外部 SwiftPM 依存なし）常時失敗するため見送る（詳細はワークフロー末尾のコメント参照）。
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    # 週次（月曜 06:30 UTC）で全履歴・全ファイルを再検査する。
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # PRのコミット範囲解決にPR情報の参照が必要なため、最小限の読み取り権限を追加する。
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # 週次・手動実行では全履歴を走査するため全取得する。
+          fetch-depth: 0
+
+      # デフォルトルールのみで足りる（ローカルで `gitleaks detect` でもリークなし）。
+      # このため .gitleaks.toml は作らない。PR へのコメントはここでは行わないため無効化する。
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # 公式の推奨手順のうち pipx 導入を、ローカル検証済みの版に固定する。
+      - name: Install Semgrep
+        run: pipx install 'semgrep==1.190.0'
+
+      # security-audit + secrets パックをリポジトリ全体に適用し、検出時は失敗させる。
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/secrets \
+            --metrics=off \
+            --error \
+            .
+
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # ファイルシステムスキャンで脆弱性・秘密情報・設定ミスを検査する。
+      # 致命度が高いものだけを失敗条件にし、修正不能な脆弱性は除外する。
+      - name: Run Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          ignore-unfixed: true
+          # ローカル（v0.77.0 バイナリ）で結果を確認済みの版に固定する。
+          version: v0.77.0
+
+  mobsfscan:
+    name: MobSFScan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # iOS 向けルールを Swift ソースに適用する。警告レベルの検出でも失敗させる。
+      # なお現在の Swift 記法の一部はパーサが読み取れないため網羅性は限定的で、
+      # Semgrep を主、こちらを補助として位置づける。
+      - name: Run mobsfscan
+        uses: MobSF/mobsfscan@1.2.0
+        with:
+          args: 'TreeImageOptimizer/TreeImageOptimizer --type ios -w'
+
+# osv-scanner について:
+#   osv-scanner v2.4 以降は SwiftPM の Package.resolved（SwiftURL エコシステム）に
+#   対応しており、v2.8.0 で検出できることをローカルで確認済み。ただし現状は外部
+#   SwiftPM 依存が無く Package.resolved も存在しないため、osv-scanner は
+#   「No package sources found」で終了コード 128 となり常時失敗する。
+#   外部依存を追加して Package.resolved が生成された時点で、
+#   google/osv-scanner-action の reusable workflow
+#   （google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0）
+#   をジョブとして追加すること。
