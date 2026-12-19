@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 /// かんたん変換の実行状態を保持する共有ジョブ層。
 /// 画面（`EasyConvertView` / `EasyConvertViewModel`）ではなくアプリ層で所有し、
