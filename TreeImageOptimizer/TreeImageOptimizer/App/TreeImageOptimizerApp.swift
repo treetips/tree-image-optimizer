@@ -36,11 +36,11 @@ struct TreeImageOptimizerApp: App {
         .windowStyle(.automatic)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button(L10n.string("menu.checkForUpdates", language: settings.language)) {
+                Button(L10n.string(.menuCheckForUpdates, language: settings.language)) {
                     updateCheck.checkForUpdate(language: settings.language)
                 }
                 .disabled(!updateCheck.canCheckForUpdates || toolsUpdate.isInstalling)
-                Button(L10n.string("menu.settings", language: settings.language)) {
+                Button(L10n.string(.menuSettings, language: settings.language)) {
                     settingsDialog.open(.basic)
                 }
                 .keyboardShortcut(",")

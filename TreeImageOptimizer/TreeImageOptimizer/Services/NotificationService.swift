@@ -3,7 +3,7 @@ import UserNotifications
 
 /// アプリ前面表示時にもバナーを出すためのデリゲート。
 /// 設定しないとフォアグラウンド中の通知は抑制される。
-final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+nonisolated final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = NotificationCenterDelegate()
 
     func userNotificationCenter(
@@ -15,7 +15,7 @@ final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelega
 }
 
 /// 完了通知。
-struct NotificationService: Sendable {
+nonisolated struct NotificationService: Sendable {
     func requestAuthorization() async -> Bool {
         UNUserNotificationCenter.current().delegate = NotificationCenterDelegate.shared
         do {

@@ -21,11 +21,11 @@ enum UpdateAvailability: Equatable {
     case tools(ToolsInfo)
     case appAndTools(UpdateInfo, ToolsInfo)
 
-    var labelKey: String {
+    var labelResource: LocalizedStringResource {
         switch self {
-        case .app: return "nav.appUpdateAvailable"
-        case .tools: return "nav.toolsUpdateAvailable"
-        case .appAndTools: return "nav.appAndToolsUpdateAvailable"
+        case .app: return .navAppUpdateAvailable
+        case .tools: return .navToolsUpdateAvailable
+        case .appAndTools: return .navAppAndToolsUpdateAvailable
         }
     }
 

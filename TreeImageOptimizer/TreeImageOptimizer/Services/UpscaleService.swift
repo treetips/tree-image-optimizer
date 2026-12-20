@@ -6,7 +6,7 @@ import ImageIO
 /// エンジンごとに `upscayl-bin` / `realcugan-ncnn-vulkan` へ処理を振り分ける。
 /// Real-CUGANは実行前後の検証を行う。モデル不在時に終了コード0で黒画像を
 /// 出力するバイナリ挙動を成功扱いにしないためである。
-struct UpscaleService: Sendable {
+nonisolated struct UpscaleService: Sendable {
     let runner: ProcessRunner
 
     init(runner: ProcessRunner = ProcessRunner()) {

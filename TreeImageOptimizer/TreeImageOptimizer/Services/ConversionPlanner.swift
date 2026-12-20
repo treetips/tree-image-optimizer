@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 
 /// 1ファイル分の変換計画。実行前に寸法とファイルサイズから組み立てる。
-struct FilePlan: Sendable, Equatable {
+nonisolated struct FilePlan: Sendable, Equatable {
     /// 超解像の倍率。`nil` は超解像をかけない。
     var scale: Int?
     /// 出力の目標長辺。`nil` はリサイズしない。
@@ -14,7 +14,7 @@ struct FilePlan: Sendable, Equatable {
 }
 
 /// 画像の寸法とファイルサイズ。圧縮の強弱はBPP（bytes per pixel）で決める。
-struct ImageMetadata: Sendable, Equatable {
+nonisolated struct ImageMetadata: Sendable, Equatable {
     var width: Int
     var height: Int
     var bytes: Int
@@ -45,7 +45,7 @@ struct ImageMetadata: Sendable, Equatable {
 /// 固定モードは全ファイルに同じ倍率・品質を返す。自動モードは目標解像度までの
 /// 不足分を整数倍で補い、目標を超えた出力は目標長辺へ縮小する。
 /// 目標との差が僅かな場合は超解像を使わず、高品質リサイズだけで目標に合わせる。
-enum ConversionPlanner {
+nonisolated enum ConversionPlanner {
     /// 超解像をかける最小倍率。これ未満は2倍のコストに見合う画質差が出ないため、
     /// 高品質リサイズで目標ちょうどに合わせる。
     static let modelUpscaleRatio = 1.2

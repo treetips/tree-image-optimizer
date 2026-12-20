@@ -19,7 +19,7 @@ struct ConvertView: View {
     }
 
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     private func selectFolder(isInput: Bool) {
         let panel = NSOpenPanel()
@@ -49,7 +49,7 @@ struct ConvertView: View {
                     GlassCard {
 
                         HStack {
-                            Text(t("c.label.parallel")).appFont(.headline)
+                            Text(t(.cLabelParallel)).appFont(.headline)
                             Slider(value: $viewModel.parallelCount, in: 1...viewModel.settings.maxParallel, step: 1)
                                 .tint(
                                     SliderLoadLevel.parallelLevel(
@@ -58,37 +58,37 @@ struct ConvertView: View {
                                     ).tint
                                 )
                             Text("\(Int(viewModel.parallelCount))").appFont(.body).frame(width: 30)
-                            HelpPopover(text: t("c.help.parallel"))
+                            HelpPopover(text: t(.cHelpParallel))
                         }
                         .padding(.vertical, 4)
                     } label: {
-                        Text(t("c.group.process")).appFont(.headline)
+                        Text(t(.cGroupProcess)).appFont(.headline)
                     }
 
                     GlassCard {
 
                         HStack {
-                            Text(t("c.label.outputFolder")).appFont(.headline)
+                            Text(t(.cLabelOutputFolder)).appFont(.headline)
                             Button {
                                 selectFolder(isInput: false)
                             } label: {
-                                Text(t("c.folderButton")).appFont(.body)
+                                Text(t(.cFolderButton)).appFont(.body)
                             }
-                            TextField(t("c.label.outputFolder"), text: $viewModel.outputFolderPath)
+                            TextField(t(.cLabelOutputFolder), text: $viewModel.outputFolderPath)
                                 .appFont(.body)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 6).stroke(
                                         viewModel.outputFolderHasError ? Color.red : Color.clear,
                                         lineWidth: 2))
-                            HelpPopover(text: t("c.help.outputFolder"))
+                            HelpPopover(text: t(.cHelpOutputFolder))
                         }
                         .padding(.vertical, 4)
                     } label: {
-                        Text(t("c.group.output")).appFont(.headline)
+                        Text(t(.cGroupOutput)).appFont(.headline)
                     }
 
                     GlassCTAButton(
-                        title: jobStore.isRunning ? t("c.running") : t("c.run"),
+                        title: jobStore.isRunning ? t(.cRunning) : t(.cRun),
                         disabled: !viewModel.canRun,
                         systemImage: "play.fill",
                         flowingLight: true
@@ -114,19 +114,19 @@ struct ConvertView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Toggle(isOn: $viewModel.showWaiting) {
-                                    Text(t("status.waitingIcon")).appFont(.body)
+                                    Text(t(.statusWaitingIcon)).appFont(.body)
                                 }
                                 Toggle(isOn: $viewModel.showRunning) {
-                                    Text(t("status.runningIcon")).appFont(.body)
+                                    Text(t(.statusRunningIcon)).appFont(.body)
                                 }
                                 Toggle(isOn: $viewModel.showSuccess) {
-                                    Text(t("status.successIcon")).appFont(.body)
+                                    Text(t(.statusSuccessIcon)).appFont(.body)
                                 }
                                 Toggle(isOn: $viewModel.showFailure) {
-                                    Text(t("status.failureIcon")).appFont(.body)
+                                    Text(t(.statusFailureIcon)).appFont(.body)
                                 }
                                 Toggle(isOn: $viewModel.showCancelled) {
-                                    Text(t("status.cancelledIcon")).appFont(.body)
+                                    Text(t(.statusCancelledIcon)).appFont(.body)
                                 }
                             }
                             .toggleStyle(.checkbox)
@@ -137,34 +137,34 @@ struct ConvertView: View {
                                     .appFont(.headline)
                             }
                             Table(viewModel.filteredRows(for: jobStore.rows)) {
-                                TableColumn(t("c.col.fileName")) { row in
+                                TableColumn(t(.cColFileName)) { row in
                                     Text(row.fileName).appFont(.body)
                                 }
-                                TableColumn(t("c.col.before")) { row in
-                                    FileLinkCell(path: row.sourcePath, missingMessage: t("c.missingFile"))
+                                TableColumn(t(.cColBefore)) { row in
+                                    FileLinkCell(path: row.sourcePath, missingMessage: t(.cMissingFile))
                                 }
                                 .width(min: 30, ideal: 40, max: 50)
-                                TableColumn(t("c.col.upscale")) { row in
+                                TableColumn(t(.cColUpscale)) { row in
                                     Text(row.upscale.label(language: lang)).appFont(.body)
                                 }
                                 .width(min: 40, ideal: 62, max: 90)
-                                TableColumn(t("c.col.compress")) { row in
+                                TableColumn(t(.cColCompress)) { row in
                                     Text(row.compress.label(language: lang)).appFont(.body)
                                 }
                                 .width(min: 40, ideal: 52, max: 90)
-                                TableColumn(t("c.col.output")) { row in
+                                TableColumn(t(.cColOutput)) { row in
                                     Text(row.output.label(language: lang)).appFont(.body)
                                 }
                                 .width(min: 40, ideal: 52, max: 90)
-                                TableColumn(t("c.col.after")) { row in
-                                    FileLinkCell(path: row.outputPath, missingMessage: t("c.missingFile"))
+                                TableColumn(t(.cColAfter)) { row in
+                                    FileLinkCell(path: row.outputPath, missingMessage: t(.cMissingFile))
                                 }
                                 .width(min: 30, ideal: 40, max: 50)
-                                TableColumn(t("c.col.preview")) { row in
+                                TableColumn(t(.cColPreview)) { row in
                                     ConvertPreviewCell(
                                         beforePath: row.sourcePath, afterPath: row.outputPath,
-                                        title: t("c.preview.title"), beforeLabel: t("c.col.before"),
-                                        afterLabel: t("c.col.after"), missingMessage: t("c.missingFile"),
+                                        title: t(.cPreviewTitle), beforeLabel: t(.cColBefore),
+                                        afterLabel: t(.cColAfter), missingMessage: t(.cMissingFile),
                                         isEnabled: row.output == .success)
                                 }
                                 .width(min: 30, ideal: 40, max: 50)
@@ -177,7 +177,7 @@ struct ConvertView: View {
                         }
                         .padding(.vertical, 4)
                     } label: {
-                        Text(t("c.group.result")).appFont(.headline)
+                        Text(t(.cGroupResult)).appFont(.headline)
                     }
                     Color.clear.frame(height: 1).id("convertBottom")
                 }
@@ -189,20 +189,20 @@ struct ConvertView: View {
                 // フッターとトップへ戻るボタンを独立した2つのガラスでフローティング表示する。
                 HStack(alignment: .bottom, spacing: 12) {
                     HStack(spacing: 16) {
-                        FooterStat(icon: "photo.stack", text: "\(t("c.footer.target")): \(jobStore.rows.count)")
+                        FooterStat(icon: "photo.stack", text: "\(t(.cFooterTarget)): \(jobStore.rows.count)")
                         FooterStat(
                             icon: "checkmark.circle", iconColor: .green,
-                            text: "\(t("c.footer.success")): \(jobStore.successCount)")
+                            text: "\(t(.cFooterSuccess)): \(jobStore.successCount)")
                         FooterStat(
                             icon: "xmark.circle", iconColor: .red,
-                            text: "\(t("c.footer.failure")): \(jobStore.failureCount)")
-                        FooterStat(icon: "clock", text: String(format: t("c.elapsed"), jobStore.elapsedMinutes))
+                            text: "\(t(.cFooterFailure)): \(jobStore.failureCount)")
+                        FooterStat(icon: "clock", text: t(.cElapsed(Float(jobStore.elapsedMinutes))))
                         // キャンセル待ちは完了件数が増えないため、残り時間を出さない。
                         let eta =
                             jobStore.isRunning && !jobStore.isCancelling
                             ? jobStore.estimatedRemainingMinutes : nil
                         if let eta {
-                            FooterStat(icon: "hourglass", text: String(format: t("c.remaining"), eta))
+                            FooterStat(icon: "hourglass", text: t(.cRemaining(Float(eta))))
                         }
                     }
                     .padding(.horizontal)
@@ -226,7 +226,7 @@ struct ConvertView: View {
                         .regular.tint(Color.accentColor.opacity(GlassStyle.footerTintOpacity)).interactive(),
                         in: .circle
                     )
-                    .help(t("c.backToTop"))
+                    .help(t(.cBackToTop))
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 8)
@@ -249,13 +249,13 @@ private struct ConvertRunControlsView: View {
     /// キャンセル確認ダイアログの表示状態。止める操作は取り消せないため必ず確認する。
     @State private var showsCancelConfirmation = false
 
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 GlassCTAButton(
-                    title: jobStore.isPaused ? t("c.resume") : t("c.pause"),
+                    title: jobStore.isPaused ? t(.cResume) : t(.cPause),
                     disabled: jobStore.isCancelling,
                     tint: .yellow,
                     systemImage: jobStore.isPaused ? "play.fill" : "pause.fill"
@@ -267,25 +267,25 @@ private struct ConvertRunControlsView: View {
                     }
                 }
                 GlassCTAButton(
-                    title: t("c.cancel"), disabled: jobStore.isCancelling, tint: .red,
+                    title: t(.cCancel), disabled: jobStore.isCancelling, tint: .red,
                     systemImage: "xmark"
                 ) {
                     showsCancelConfirmation = true
                 }
             }
             if jobStore.isCancelling || jobStore.isPaused {
-                Text(jobStore.isCancelling ? t("c.cancelling") : t("c.paused"))
+                Text(jobStore.isCancelling ? t(.cCancelling) : t(.cPaused))
                     .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .alert(t("c.cancel.confirmTitle"), isPresented: $showsCancelConfirmation) {
-            Button(t("c.cancel.confirmAction"), role: .destructive) {
+        .alert(t(.cCancelConfirmTitle), isPresented: $showsCancelConfirmation) {
+            Button(t(.cCancelConfirmAction), role: .destructive) {
                 jobStore.cancel()
             }
-            Button(t("a.cancel"), role: .cancel) {}
+            Button(t(.aCancel), role: .cancel) {}
         } message: {
-            Text(t("c.cancel.confirmMessage"))
+            Text(t(.cCancelConfirmMessage))
         }
     }
 }
@@ -296,7 +296,7 @@ private struct ConvertResultSummary: View {
     var jobStore: ConvertJobStore
     var lang: String
 
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     var body: some View {
         // 実行が終わると操作ボタンごと消えるため、結果（成功・混在・キャンセル）は
@@ -310,7 +310,7 @@ private struct ConvertResultSummary: View {
         // 実行中でなく失敗行があるときのみ表示する。
         if jobStore.canRetryFailed {
             GlassCTAButton(
-                title: t("c.retryFailed"), disabled: false, systemImage: "arrow.clockwise"
+                title: t(.cRetryFailed), disabled: false, systemImage: "arrow.clockwise"
             ) {
                 jobStore.retryFailed()
             }
@@ -322,10 +322,10 @@ private struct ConvertResultSummary: View {
 /// `ConvertView` 本体の行数制限（type_body_length）を守るため分離する。
 private struct ConvertInputCard: View {
     @Bindable var viewModel: ConvertViewModel
-    let localize: (String) -> String
+    let localize: (LocalizedStringResource) -> String
     let selectInputFolder: () -> Void
 
-    private func t(_ key: String) -> String { localize(key) }
+    private func t(_ key: LocalizedStringResource) -> String { localize(key) }
 
     var body: some View {
         GlassCard {
@@ -333,14 +333,14 @@ private struct ConvertInputCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                     GridRow {
-                        Text(t("c.label.targetFolder")).appFont(.headline)
+                        Text(t(.cLabelTargetFolder)).appFont(.headline)
                         HStack {
                             Button {
                                 selectInputFolder()
                             } label: {
-                                Text(t("c.folderButton")).appFont(.body)
+                                Text(t(.cFolderButton)).appFont(.body)
                             }
-                            TextField(t("c.label.targetFolder"), text: $viewModel.inputFolderPath)
+                            TextField(t(.cLabelTargetFolder), text: $viewModel.inputFolderPath)
                                 .appFont(.body)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 6)
@@ -349,22 +349,22 @@ private struct ConvertInputCard: View {
                                             lineWidth: 2
                                         )
                                 )
-                            HelpPopover(text: t("c.help.targetFolder"))
+                            HelpPopover(text: t(.cHelpTargetFolder))
                         }
                     }
                     GridRow {
-                        Text(t("c.label.targetFiles")).appFont(.headline)
+                        Text(t(.cLabelTargetFiles)).appFont(.headline)
                         HStack {
-                            Picker(t("c.label.targetFiles"), selection: $viewModel.targetFilter) {
-                                Text(t("c.filter.oneDay")).appFont(.body).tag(TargetFilter.oneDay)
-                                Text(t("c.filter.threeDays")).appFont(.body).tag(TargetFilter.threeDays)
-                                Text(t("c.filter.sevenDays")).appFont(.body).tag(TargetFilter.sevenDays)
-                                Text(t("c.filter.thirtyDays")).appFont(.body).tag(TargetFilter.thirtyDays)
-                                Text(t("c.filter.all")).appFont(.body).tag(TargetFilter.all)
+                            Picker(t(.cLabelTargetFiles), selection: $viewModel.targetFilter) {
+                                Text(t(.cFilterOneDay)).appFont(.body).tag(TargetFilter.oneDay)
+                                Text(t(.cFilterThreeDays)).appFont(.body).tag(TargetFilter.threeDays)
+                                Text(t(.cFilterSevenDays)).appFont(.body).tag(TargetFilter.sevenDays)
+                                Text(t(.cFilterThirtyDays)).appFont(.body).tag(TargetFilter.thirtyDays)
+                                Text(t(.cFilterAll)).appFont(.body).tag(TargetFilter.all)
                             }
                             .labelsHidden()
                             Spacer()
-                            HelpPopover(text: t("c.help.targetFiles"))
+                            HelpPopover(text: t(.cHelpTargetFiles))
                         }
                     }
                 }
@@ -375,7 +375,7 @@ private struct ConvertInputCard: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text(t("c.group.input")).appFont(.headline)
+            Text(t(.cGroupInput)).appFont(.headline)
         }
     }
 }

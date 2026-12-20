@@ -3,7 +3,7 @@ import Foundation
 
 /// サウンドの一覧取得と再生。Flutter版 SoundService に対応する。
 /// ユーザーサウンドは設定したフォルダから読み、同梱サンプルはフォールバックに使う。
-final class SoundService: Sendable {
+nonisolated final class SoundService: Sendable {
     let bundledBaseURL: URL?
     let userBaseURL: URL
     /// 旧既定フォルダ（設定ディレクトリ配下の sounds）。既存ユーザーの配置を壊さないための互換用。

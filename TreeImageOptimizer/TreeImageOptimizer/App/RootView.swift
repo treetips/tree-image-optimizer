@@ -96,14 +96,14 @@ struct RootView: View {
                 } label: {
                     Image(systemName: "gearshape")
                 }
-                .help(L10n.string("nav.settings", language: settings.language))
+                .help(L10n.string(.navSettings, language: settings.language))
                 .disabled(!bootstrap.isReady)
                 Button {
                     settingsDialog.open(.about)
                 } label: {
                     Image(systemName: "info.circle")
                 }
-                .help(L10n.string("nav.about", language: settings.language))
+                .help(L10n.string(.navAbout, language: settings.language))
                 .disabled(!bootstrap.isReady)
             }
         }
@@ -122,21 +122,21 @@ struct RootView: View {
             settings.refreshAutoBackgroundColor()
         }
         .alert(
-            Text(L10n.string("a.latest", language: settings.language))
+            Text(L10n.string(.aLatest, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: $updateCheck.latestDialog
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
-            Text(L10n.string("a.latestMsg", language: settings.language))
+            Text(L10n.string(.aLatestMsg, language: settings.language))
                 .font(AppTheme.font(.body, scale: fontScale))
         }
         .alert(
-            Text(L10n.string("a.checkFailed", language: settings.language))
+            Text(L10n.string(.aCheckFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { updateCheck.errorDialog != nil },
@@ -145,7 +145,7 @@ struct RootView: View {
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -153,7 +153,7 @@ struct RootView: View {
                 .font(AppTheme.font(.body, scale: fontScale))
         }
         .alert(
-            Text(L10n.string("a.restartFailed", language: settings.language))
+            Text(L10n.string(.aRestartFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { updateCheck.restartErrorDialog != nil },
@@ -162,7 +162,7 @@ struct RootView: View {
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -171,7 +171,7 @@ struct RootView: View {
         }
         // ツール更新の失敗ダイアログ。失敗理由を提示する。
         .alert(
-            Text(L10n.string("nav.installFailed", language: settings.language))
+            Text(L10n.string(.navInstallFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { toolsUpdate.errorDialog != nil },
@@ -180,7 +180,7 @@ struct RootView: View {
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -199,15 +199,15 @@ struct RootView: View {
                 switch bootstrap.phase {
                 case .checking:
                     ProgressView()
-                    Text(L10n.string("boot.preparing", language: settings.language))
+                    Text(L10n.string(.bootPreparing, language: settings.language))
                         .font(AppTheme.font(.body, scale: fontScale))
                 case .installing(let fraction, let name):
                     ProgressView(value: fraction, total: 1.0)
                         .frame(maxWidth: 300)
-                    Text("\(L10n.string("boot.preparing", language: settings.language)) \(name)")
+                    Text("\(L10n.string(.bootPreparing, language: settings.language)) \(name)")
                         .font(AppTheme.font(.body, scale: fontScale))
                 case .failed(let reason):
-                    Text(L10n.string("boot.failed", language: settings.language))
+                    Text(L10n.string(.bootFailed, language: settings.language))
                         .font(AppTheme.font(.headline, scale: fontScale))
                     Text(reason)
                         .font(AppTheme.font(.footnote, scale: fontScale))
@@ -216,10 +216,7 @@ struct RootView: View {
                     // Why not ログをアプリ内で表示するか: 失敗原因は外部コマンドや
                     // ファイル操作にも及び、まず現物のログを開ける方が調査が速い。
                     Text(
-                        String(
-                            format: L10n.string("boot.logHint", language: settings.language),
-                            bootstrap.logDirectoryURL.path
-                        )
+                        L10n.string(.bootLogHint(bootstrap.logDirectoryURL.path), language: settings.language)
                     )
                     .font(AppTheme.font(.footnote, scale: fontScale))
                     .foregroundStyle(.secondary)
@@ -227,14 +224,14 @@ struct RootView: View {
                     Button {
                         bootstrap.retry()
                     } label: {
-                        Text(L10n.string("boot.retry", language: settings.language))
+                        Text(L10n.string(.bootRetry, language: settings.language))
                             .font(AppTheme.font(.body, scale: fontScale))
                     }
                     .buttonStyle(.borderedProminent)
                     Button {
                         NSWorkspace.shared.open(bootstrap.logDirectoryURL)
                     } label: {
-                        Text(L10n.string("boot.openLogs", language: settings.language))
+                        Text(L10n.string(.bootOpenLogs, language: settings.language))
                             .font(AppTheme.font(.body, scale: fontScale))
                     }
                 case .ready:
@@ -460,7 +457,7 @@ extension RootView {
                     settingsDialog.close()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(L10n.string("a.close", language: settings.language)))
+                .accessibilityLabel(Text(L10n.string(.aClose, language: settings.language)))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction {
                     settingsDialog.close()
@@ -622,8 +619,8 @@ private struct IndeterminateLinearBar: View {
 extension MainTab {
     fileprivate func title(language: String) -> String {
         switch self {
-        case .convert: return L10n.string("nav.convert", language: language)
-        case .easyConvert: return L10n.string("nav.easyConvert", language: language)
+        case .convert: return L10n.string(.navConvert, language: language)
+        case .easyConvert: return L10n.string(.navEasyConvert, language: language)
         }
     }
 

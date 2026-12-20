@@ -7,7 +7,7 @@ import OSLog
 /// OSLog だけでは `log show` を知らないと追えないため、起動時に `configure` して
 /// アプリからの調査をログファイルだけで完結させる。
 /// 30日を超えたファイルは起動時と日付が変わった最初の書き込みで削除する。
-final class AppLogger: @unchecked Sendable {
+nonisolated final class AppLogger: @unchecked Sendable {
     static let shared = AppLogger()
 
     private let lock = NSLock()

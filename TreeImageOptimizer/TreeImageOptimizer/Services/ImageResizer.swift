@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// 画像を指定した長辺へリサイズする。
 /// 自動モードの「目標が近い画像の拡大」と「超解像後の縮小」に使う。
-enum ImageResizer {
+nonisolated enum ImageResizer {
     /// 長辺が `longEdge` になるようアスペクト比を保ってリサイズする。
     /// 出力はPNG（後段のエンコーダが形式を問わず読める中間形式）。
     static func resize(input: URL, output: URL, longEdge: Int) throws {

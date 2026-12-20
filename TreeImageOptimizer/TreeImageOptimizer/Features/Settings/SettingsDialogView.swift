@@ -44,7 +44,7 @@ struct SettingsDialogView: View {
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -120,9 +120,9 @@ struct SettingsDialogView: View {
 
     private func title(for section: SettingsDialogSection) -> String {
         switch section {
-        case .basic: return t("s.group.basic")
-        case .action: return t("s.group.action")
-        case .about: return t("nav.about")
+        case .basic: return t(.sGroupBasic)
+        case .action: return t(.sGroupAction)
+        case .about: return t(.navAbout)
         }
     }
 

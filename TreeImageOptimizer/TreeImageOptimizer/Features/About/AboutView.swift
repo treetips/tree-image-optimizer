@@ -9,7 +9,7 @@ struct AboutView: View {
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     init(
         controller: UpdateCheckController = UpdateCheckController(),
@@ -67,19 +67,19 @@ struct AboutView: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text(t("a.group.updates")).appFont(.headline)
+            Text(t(.aGroupUpdates)).appFont(.headline)
         }
     }
 
     private var updateColumns: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 16) {
-                updateColumn(title: t("a.update.app"), status: updatePresentation.appStatus)
-                updateColumn(title: t("a.update.libraries"), status: updatePresentation.toolsStatus)
+                updateColumn(title: t(.aUpdateApp), status: updatePresentation.appStatus)
+                updateColumn(title: t(.aUpdateLibraries), status: updatePresentation.toolsStatus)
             }
             VStack(alignment: .leading, spacing: 16) {
-                updateColumn(title: t("a.update.app"), status: updatePresentation.appStatus)
-                updateColumn(title: t("a.update.libraries"), status: updatePresentation.toolsStatus)
+                updateColumn(title: t(.aUpdateApp), status: updatePresentation.appStatus)
+                updateColumn(title: t(.aUpdateLibraries), status: updatePresentation.toolsStatus)
             }
         }
     }
@@ -101,7 +101,7 @@ struct AboutView: View {
                         .appFont(.title2)
                 }
                 GridRow {
-                    Text(t("a.version")).appFont(.headline)
+                    Text(t(.aVersion)).appFont(.headline)
                     Text(AppInfo.bundleVersion).appFont(.body)
                 }
                 GridRow {
@@ -119,7 +119,7 @@ struct AboutView: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text(t("a.group.app")).appFont(.headline)
+            Text(t(.aGroupApp)).appFont(.headline)
         }
     }
 
@@ -129,8 +129,8 @@ struct AboutView: View {
             // 全行が収まるGridで表示する（フェーズ2 UIレビュー反映）。
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
                 GridRow {
-                    Text(t("a.col.binary")).appFont(.headline).bold()
-                    Text(t("a.col.version")).appFont(.headline).bold()
+                    Text(t(.aColBinary)).appFont(.headline).bold()
+                    Text(t(.aColVersion)).appFont(.headline).bold()
                 }
                 Divider()
                 ForEach(toolVersions) { tool in
@@ -143,7 +143,7 @@ struct AboutView: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text(t("a.group.versions")).appFont(.headline)
+            Text(t(.aGroupVersions)).appFont(.headline)
         }
     }
 

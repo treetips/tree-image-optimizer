@@ -21,7 +21,7 @@ struct EasyConvertView: View {
     }
 
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     private func selectOutputFolder() {
         let panel = NSOpenPanel()
@@ -70,23 +70,23 @@ struct EasyConvertView: View {
 
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
-                            Text(t("c.label.engine")).appFont(.headline)
+                            Text(t(.cLabelEngine)).appFont(.headline)
                             HStack {
-                                Picker(t("c.label.engine"), selection: $viewModel.engine) {
+                                Picker(t(.cLabelEngine), selection: $viewModel.engine) {
                                     ForEach(UpscaleEngine.allCases) { engine in
                                         Text(engine.displayName).appFont(.body).tag(engine)
                                     }
                                 }
                                 .labelsHidden()
                                 Spacer()
-                                HelpPopover(text: t("c.help.engine"))
+                                HelpPopover(text: t(.cHelpEngine))
                             }
                         }
                         GridRow {
-                            Text(t("c.label.model")).appFont(.headline)
+                            Text(t(.cLabelModel)).appFont(.headline)
                             HStack {
                                 Picker(
-                                    t("c.label.model"),
+                                    t(.cLabelModel),
                                     selection: Binding(
                                         get: { viewModel.settings.selectedModelID },
                                         set: { viewModel.selectModel(id: $0) }
@@ -100,23 +100,23 @@ struct EasyConvertView: View {
                                 Spacer()
                                 HelpPopover(
                                     text: viewModel.engine == .realCUGAN
-                                        ? t("c.help.realcuganModel") : t("c.help.model"))
+                                        ? t(.cHelpRealcuganModel) : t(.cHelpModel))
                             }
                         }
                         GridRow {
-                            Text(t("c.label.scale")).appFont(.headline)
+                            Text(t(.cLabelScale)).appFont(.headline)
                             HStack {
                                 Slider(value: $viewModel.scale, in: viewModel.settings.scaleRange, step: 1)
                                     .tint(SliderLoadLevel.scaleLevel(for: viewModel.scale).tint)
                                 Text("\(Int(viewModel.scale))").appFont(.body).frame(width: 30)
                                 Spacer()
-                                HelpPopover(text: t("c.help.scale"))
+                                HelpPopover(text: t(.cHelpScale))
                             }
                         }
                         if viewModel.engine == .realCUGAN && !viewModel.settings.realCuganAvailable {
                             GridRow {
                                 Text("")
-                                Text(t("c.realcugan.unavailable"))
+                                Text(t(.cRealcuganUnavailable))
                                     .appFont(.caption)
                                     .foregroundStyle(.orange)
                             }
@@ -124,16 +124,16 @@ struct EasyConvertView: View {
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("c.group.upscale")).appFont(.headline)
+                    Text(t(.cGroupUpscale)).appFont(.headline)
                 }
 
                 GlassCard {
 
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
-                            Text(t("c.label.format")).appFont(.headline)
+                            Text(t(.cLabelFormat)).appFont(.headline)
                             HStack {
-                                Picker(t("c.label.format"), selection: $viewModel.format) {
+                                Picker(t(.cLabelFormat), selection: $viewModel.format) {
                                     Text("JPEG").appFont(.body).tag(OutputFormat.jpeg)
                                     Text("PNG").appFont(.body).tag(OutputFormat.png)
                                     Text("JPEG XL").appFont(.body).tag(OutputFormat.jpegXL)
@@ -142,49 +142,49 @@ struct EasyConvertView: View {
                                 }
                                 .labelsHidden()
                                 Spacer()
-                                HelpPopover(text: t("c.help.format"))
+                                HelpPopover(text: t(.cHelpFormat))
                             }
                         }
                         GridRow {
-                            Text(t("c.label.optimizeType")).appFont(.headline)
+                            Text(t(.cLabelOptimizeType)).appFont(.headline)
                             HStack {
-                                Picker(t("c.label.optimizeType"), selection: $viewModel.optimizeType) {
-                                    Text(t("c.optimize.anime")).appFont(.body).tag(OptimizeType.anime)
-                                    Text(t("c.optimize.photo")).appFont(.body).tag(OptimizeType.photo)
-                                    Text(t("c.optimize.speed")).appFont(.body).tag(OptimizeType.speed)
-                                    Text(t("c.optimize.quality")).appFont(.body).tag(OptimizeType.quality)
+                                Picker(t(.cLabelOptimizeType), selection: $viewModel.optimizeType) {
+                                    Text(t(.cOptimizeAnime)).appFont(.body).tag(OptimizeType.anime)
+                                    Text(t(.cOptimizePhoto)).appFont(.body).tag(OptimizeType.photo)
+                                    Text(t(.cOptimizeSpeed)).appFont(.body).tag(OptimizeType.speed)
+                                    Text(t(.cOptimizeQuality)).appFont(.body).tag(OptimizeType.quality)
                                 }
                                 .labelsHidden()
                                 Spacer()
-                                HelpPopover(text: t("c.help.optimizeType"))
+                                HelpPopover(text: t(.cHelpOptimizeType))
                             }
                         }
                         GridRow {
-                            Text(t("c.label.quality")).appFont(.headline)
+                            Text(t(.cLabelQuality)).appFont(.headline)
                             HStack {
                                 Slider(value: $viewModel.quality, in: 1...100, step: 1)
                                     .tint(SliderLoadLevel.qualityLevel(for: viewModel.quality).tint)
                                 Text("\(Int(viewModel.quality))").appFont(.body).frame(width: 40)
                                 Spacer()
-                                HelpPopover(text: t("c.help.format"))
+                                HelpPopover(text: t(.cHelpFormat))
                             }
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("c.group.compress")).appFont(.headline)
+                    Text(t(.cGroupCompress)).appFont(.headline)
                 }
 
                 GlassCard {
 
                     HStack {
-                        Text(t("c.label.outputFolder")).appFont(.headline)
+                        Text(t(.cLabelOutputFolder)).appFont(.headline)
                         Button {
                             selectOutputFolder()
                         } label: {
-                            Text(t("c.folderButton")).appFont(.body)
+                            Text(t(.cFolderButton)).appFont(.body)
                         }
-                        TextField(t("c.label.outputFolder"), text: $viewModel.outputFolderPath)
+                        TextField(t(.cLabelOutputFolder), text: $viewModel.outputFolderPath)
                             .appFont(.body)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
@@ -193,11 +193,11 @@ struct EasyConvertView: View {
                                         lineWidth: 2
                                     )
                             )
-                        HelpPopover(text: t("c.help.outputFolder"))
+                        HelpPopover(text: t(.cHelpOutputFolder))
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("c.group.output")).appFont(.headline)
+                    Text(t(.cGroupOutput)).appFont(.headline)
                 }
 
                 GlassCard {
@@ -213,12 +213,12 @@ struct EasyConvertView: View {
                                         Text("\(Int(jobStore.progressPercent))%")
                                             .appFont(.headline)
                                     } else {
-                                        Text(t("e.dropHint"))
+                                        Text(t(.eDropHint))
                                             .appFont(.body)
                                             .multilineTextAlignment(.center)
                                             .foregroundStyle(.secondary)
                                         if toolsReady, !viewModel.canRun {
-                                            Text(t("e.needOutputFolder"))
+                                            Text(t(.eNeedOutputFolder))
                                                 .appFont(.body)
                                                 .multilineTextAlignment(.center)
                                                 .foregroundStyle(.orange)
@@ -258,7 +258,7 @@ struct EasyConvertView: View {
                         SupportedFormatsCallout(localize: t, extensions: TargetFiles.supportedExtensions)
                     }
                 } label: {
-                    Text(t("c.group.input")).appFont(.headline)
+                    Text(t(.cGroupInput)).appFont(.headline)
                 }
             }
             .padding(.horizontal)

@@ -6,7 +6,7 @@ import Testing
 
 @Suite("ToolInstaller")
 struct ToolInstallerTests {
-    final class LockedReports: @unchecked Sendable {
+    nonisolated final class LockedReports: @unchecked Sendable {
         private let lock = NSLock()
         private(set) var items: [(Double, String)] = []
         func append(_ item: (Double, String)) {

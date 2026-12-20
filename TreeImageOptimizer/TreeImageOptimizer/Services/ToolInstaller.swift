@@ -6,7 +6,7 @@ import Foundation
 /// SwiftUI版はmacOS専用のためWindows/Linux分岐は持たない。
 /// `libwebp` はGitHub Releasesで配布されていないためGoogle Storageから取得する。
 /// `Real-CUGAN` はGitHub Releasesから取得する。どちらも欠損時のみダウンロードする。
-struct ToolInstaller: Sendable {
+nonisolated struct ToolInstaller: Sendable {
     static let executables = [
         "upscayl-bin",
         "cjxl",
@@ -225,7 +225,7 @@ struct ToolInstaller: Sendable {
 }
 
 // MARK: ネットワークからの取得
-extension ToolInstaller {
+nonisolated extension ToolInstaller {
     /// ネットワーク配布のあるツールをダウンロードして配置する。
     func downloadTool(folder: String) async throws {
         switch folder {
@@ -306,7 +306,7 @@ extension ToolInstaller {
 }
 
 // MARK: ローカルコピー
-extension ToolInstaller {
+nonisolated extension ToolInstaller {
     /// 開発用toolsからフォルダをコピーする。成功したらtrue。
     @discardableResult
     func copyFromDevTools(folder: String) -> Bool {

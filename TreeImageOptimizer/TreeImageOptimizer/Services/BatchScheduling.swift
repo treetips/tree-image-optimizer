@@ -202,7 +202,7 @@ actor FileBatcher {
     }
 }
 
-struct UpscaledItem: Sendable {
+nonisolated struct UpscaledItem: Sendable {
     var index: Int
     var upscaled: URL
     var tempDirectory: URL

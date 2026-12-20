@@ -78,9 +78,9 @@ final class EasyConvertJobStore {
         lastRunSucceeded = allSuccess
         let language = currentLanguage()
         if success > 0 && failure == 0 {
-            resultMessage = String(format: L10n.string("c.done.success", language: language), success)
+            resultMessage = L10n.string(.cDoneSuccess(success), language: language)
         } else {
-            resultMessage = String(format: L10n.string("c.done.mixed", language: language), success, failure)
+            resultMessage = L10n.string(.cDoneMixed(success, failure), language: language)
         }
         easyLogger.info("run finish: success=\(success, privacy: .public) failure=\(failure, privacy: .public)")
         await completionService.complete(

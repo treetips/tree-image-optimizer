@@ -1,7 +1,7 @@
 import Foundation
 
 /// 変換設定のスナップショット。
-struct ConvertConfig: Sendable {
+nonisolated struct ConvertConfig: Sendable {
     var scale: Int
     var model: String
     var format: OutputFormat
@@ -23,7 +23,7 @@ struct ConvertConfig: Sendable {
 }
 
 /// 1ファイルの処理段階。
-enum ConvertStage: Sendable {
+nonisolated enum ConvertStage: Sendable {
     case upscale
     case compress
     case output
@@ -31,7 +31,7 @@ enum ConvertStage: Sendable {
 
 /// 進捗コールバックに渡す1件分の結果。
 /// `started` がtrueの場合はその段階の開始（実行中表示用）。
-struct FileOutcome: Sendable {
+nonisolated struct FileOutcome: Sendable {
     var index: Int
     var stage: ConvertStage
     var succeeded: Bool
@@ -40,7 +40,7 @@ struct FileOutcome: Sendable {
 }
 
 /// ステージ別ワーカー数。GPU側のアップスケールとCPU側の圧縮を分けて動かす。
-struct StageWorkers: Sendable, Equatable {
+nonisolated struct StageWorkers: Sendable, Equatable {
     var upscale: Int
     var compression: Int
 }
@@ -52,7 +52,7 @@ struct StageWorkers: Sendable, Equatable {
 /// キューでつなぐ。片方が終わるのを待たずにもう片方が次々と処理できる。
 /// アップスケールはディレクトリ一括実行でプロセス起動の固定費を抑える。
 /// 処理枠（並列数）は出力が完了したファイルだけが返す。
-struct ConvertOrchestrator: Sendable {
+nonisolated struct ConvertOrchestrator: Sendable {
     /// 1プロセスでまとめてアップスケールするファイル数。
     /// 大きくするほど起動固定費は減るが、後段の圧縮が動き出すまでの待ち時間が増える。
     static let upscaleBatchSize = 4

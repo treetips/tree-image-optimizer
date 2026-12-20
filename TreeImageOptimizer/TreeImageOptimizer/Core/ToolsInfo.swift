@@ -4,7 +4,7 @@ import Foundation
 ///
 /// 各ツールのバージョン・取得先・SHA-256 を集約し、アプリ起動時の差分更新判定に使う。
 /// アプリ本体の更新（`UpdateInfo`）とは独立して配布・取得される。
-struct ToolsInfo: Codable, Equatable, Sendable {
+nonisolated struct ToolsInfo: Codable, Equatable, Sendable {
     /// スキーマのバージョン。将来の形式変更に備えて保持する。
     var schemaVersion: Int
     /// ツール単位のメタデータ一覧。
@@ -17,7 +17,7 @@ struct ToolsInfo: Codable, Equatable, Sendable {
 }
 
 /// 単一ツールのメタデータ。`tools-info.json` の `tools[]` 要素に対応する。
-struct ToolMetadata: Codable, Equatable, Sendable {
+nonisolated struct ToolMetadata: Codable, Equatable, Sendable {
     /// ツールの識別名。`ToolInstaller.toolBinaryChecks` の `folder` と一致させる
     /// （`upscal` / `jpegoptim` / `pngoptim` / `libjxl` / `libavif` / `libwebp` /
     /// `realcugan`）。
@@ -39,7 +39,7 @@ struct ToolMetadata: Codable, Equatable, Sendable {
 ///
 /// 起動時の差分更新判定に使う。各ツールの「現在インストールされているバージョン」を
 /// 名前をキーにして保持する。ファイルは `tools/.installed.json` に置く。
-struct InstalledTools: Codable, Equatable, Sendable {
+nonisolated struct InstalledTools: Codable, Equatable, Sendable {
     /// ツール名 → インストール済みバージョン。
     var tools: [String: String]
 
