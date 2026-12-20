@@ -1,7 +1,7 @@
 import Foundation
 
 /// 一括変換画面の設定。`settings.json` の `batchConvert` セクションに対応する。
-struct BatchSettings: Codable, Equatable {
+nonisolated struct BatchSettings: Codable, Equatable {
     var targetFilter: String
     var scale: Int
     var model: String
@@ -68,7 +68,7 @@ struct BatchSettings: Codable, Equatable {
 
 /// かんたん変換画面の設定。`settings.json` の `easyConvert` セクションに対応する。
 /// 一括画面とは独立に保存する。並列数は画面に出さず保存値を使う。
-struct EasyConvertSettings: Codable, Equatable {
+nonisolated struct EasyConvertSettings: Codable, Equatable {
     var scale: Int
     var model: String
     var format: String
@@ -97,7 +97,7 @@ struct EasyConvertSettings: Codable, Equatable {
 }
 
 /// 設定画面の設定。`settings.json` の `settings` セクションに対応する。
-struct ScreenSettings: Codable, Equatable {
+nonisolated struct ScreenSettings: Codable, Equatable {
     var showOsNotification: Bool
     var playSound: Bool
     var successSound: String
@@ -186,7 +186,7 @@ struct ScreenSettings: Codable, Equatable {
     }
 }
 
-struct AppSettingsFile: Codable, Equatable {
+nonisolated struct AppSettingsFile: Codable, Equatable {
     var settings: ScreenSettings
     var batch: BatchSettings
     var easy: EasyConvertSettings
@@ -199,7 +199,7 @@ struct AppSettingsFile: Codable, Equatable {
 }
 
 /// `settings.json` の読み書き。書き込みはロックで直列化する。
-final class SettingsStore: Sendable {
+nonisolated final class SettingsStore: Sendable {
     let fileURL: URL
     private let lock = NSLock()
     /// 直近に読んだ（または書いた）内容と、その引数。

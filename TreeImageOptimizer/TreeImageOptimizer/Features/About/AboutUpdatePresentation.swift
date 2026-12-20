@@ -26,7 +26,7 @@ struct AboutUpdatePresentation {
         if let card = appCardForAbout {
             switch card {
             case .available(let info):
-                let message = String(format: t("a.update.appAvailable"), info.version)
+                let message = t(.aUpdateAppAvailable(info.version))
                 return AboutUpdateStatus(message: message, tone: .warning)
             case .installing(let progress):
                 return AboutUpdateStatus(
@@ -35,9 +35,9 @@ struct AboutUpdatePresentation {
                     progress: progress.fraction
                 )
             case .readyToRestart:
-                return AboutUpdateStatus(message: t("nav.updateReady"), tone: .success)
+                return AboutUpdateStatus(message: t(.navUpdateReady), tone: .success)
             case .installFailed:
-                return AboutUpdateStatus(message: t("nav.installFailed"), tone: .failure)
+                return AboutUpdateStatus(message: t(.navInstallFailed), tone: .failure)
             case .noUpdate:
                 break
             }
@@ -46,7 +46,7 @@ struct AboutUpdatePresentation {
             return failedCheckStatus
         }
         if controller.hasCheckedAvailability {
-            return AboutUpdateStatus(message: t("a.update.appLatest"), tone: .success)
+            return AboutUpdateStatus(message: t(.aUpdateAppLatest), tone: .success)
         }
         return uncheckedStatus
     }
@@ -59,42 +59,42 @@ struct AboutUpdatePresentation {
         if let card = toolsCardForAbout {
             switch card {
             case .available:
-                return AboutUpdateStatus(message: t("a.update.librariesAvailable"), tone: .warning)
+                return AboutUpdateStatus(message: t(.aUpdateLibrariesAvailable), tone: .warning)
             case .installing(let progress):
-                let message = progress.label.isEmpty ? t("nav.installing") : "\(t("nav.installing")) \(progress.label)"
+                let message = progress.label.isEmpty ? t(.navInstalling) : "\(t(.navInstalling)) \(progress.label)"
                 return AboutUpdateStatus(
                     message: message,
                     tone: .progress,
                     progress: progress.fraction
                 )
             case .installFailed:
-                return AboutUpdateStatus(message: t("nav.installFailed"), tone: .failure)
+                return AboutUpdateStatus(message: t(.navInstallFailed), tone: .failure)
             }
         }
         if toolsUpdate.availabilityCheckFailed {
             return failedCheckStatus
         }
         if toolsUpdate.hasCheckedAvailability {
-            return AboutUpdateStatus(message: t("a.update.librariesLatest"), tone: .success)
+            return AboutUpdateStatus(message: t(.aUpdateLibrariesLatest), tone: .success)
         }
         return uncheckedStatus
     }
 
     var installButtonTitle: String {
-        if controller.isRestarting { return t("a.restarting") }
+        if controller.isRestarting { return t(.aRestarting) }
         switch resolvedUpdateState {
         case .readyToRestart:
-            return t("nav.restart")
+            return t(.navRestart)
         case .appInstallFailed, .toolsInstallFailed:
-            return t("nav.retry")
+            return t(.navRetry)
         case .appInstalling, .toolsInstalling:
-            return t("a.installing")
+            return t(.aInstalling)
         default:
             break
         }
-        if controller.isInstalling || toolsUpdate?.isInstalling == true { return t("a.installing") }
-        if isChecking { return t("a.checking") }
-        return t("a.install")
+        if controller.isInstalling || toolsUpdate?.isInstalling == true { return t(.aInstalling) }
+        if isChecking { return t(.aChecking) }
+        return t(.aInstall)
     }
 
     var installButtonDisabled: Bool {
@@ -113,11 +113,11 @@ struct AboutUpdatePresentation {
     var primaryButtonTitle: String {
         switch updateAction {
         case .none:
-            if case .appInstalling = resolvedUpdateState { return t("a.installing") }
-            if case .toolsInstalling = resolvedUpdateState { return t("a.installing") }
-            if controller.isInstalling || toolsUpdate?.isInstalling == true { return t("a.installing") }
-            if isChecking { return t("a.checking") }
-            return t("a.check")
+            if case .appInstalling = resolvedUpdateState { return t(.aInstalling) }
+            if case .toolsInstalling = resolvedUpdateState { return t(.aInstalling) }
+            if controller.isInstalling || toolsUpdate?.isInstalling == true { return t(.aInstalling) }
+            if isChecking { return t(.aChecking) }
+            return t(.aCheck)
         case .install, .restart:
             return installButtonTitle
         }
@@ -155,10 +155,10 @@ struct AboutUpdatePresentation {
         }
         if let toolsUpdate {
             if toolsUpdate.availabilityCheckFailed, let reason = toolsUpdate.checkFailureReason {
-                return "\(t("a.checkFailed")): \(reason)"
+                return "\(t(.aCheckFailed)): \(reason)"
             }
             if case .installFailed = toolsUpdate.card, let reason = toolsUpdate.errorDialog {
-                return "\(t("nav.installFailed")): \(reason)"
+                return "\(t(.navInstallFailed)): \(reason)"
             }
         }
         return nil
@@ -195,23 +195,23 @@ struct AboutUpdatePresentation {
     }
 
     private var uncheckedStatus: AboutUpdateStatus {
-        AboutUpdateStatus(message: t("a.update.notChecked"), tone: .neutral)
+        AboutUpdateStatus(message: t(.aUpdateNotChecked), tone: .neutral)
     }
 
     private var checkingStatus: AboutUpdateStatus {
-        AboutUpdateStatus(message: t("a.checking"), tone: .progress)
+        AboutUpdateStatus(message: t(.aChecking), tone: .progress)
     }
 
     private var failedCheckStatus: AboutUpdateStatus {
-        AboutUpdateStatus(message: t("a.checkFailed"), tone: .failure)
+        AboutUpdateStatus(message: t(.aCheckFailed), tone: .failure)
     }
 
     private func appInstallMessage(_ progress: UpdateInstallProgress) -> String {
         switch progress.phase {
-        case .downloading: return t("nav.downloading")
-        case .verifying: return t("nav.verifying")
-        case .extracting: return t("nav.extracting")
-        case .installing: return t("nav.preparingUpdate")
+        case .downloading: return t(.navDownloading)
+        case .verifying: return t(.navVerifying)
+        case .extracting: return t(.navExtracting)
+        case .installing: return t(.navPreparingUpdate)
         }
     }
 
@@ -264,7 +264,7 @@ struct AboutUpdatePresentation {
         }
     }
 
-    private func t(_ key: String) -> String {
+    private func t(_ key: LocalizedStringResource) -> String {
         L10n.string(key, language: language)
     }
 }

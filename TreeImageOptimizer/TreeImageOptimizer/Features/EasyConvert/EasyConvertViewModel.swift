@@ -160,7 +160,7 @@ final class EasyConvertViewModel {
             """)
 
         guard !files.isEmpty else {
-            jobStore.resultMessage = L10n.string("e.unsupportedDrop", language: currentLanguage())
+            jobStore.resultMessage = L10n.string(.eUnsupportedDrop, language: currentLanguage())
             return
         }
         runConversion(files: files)

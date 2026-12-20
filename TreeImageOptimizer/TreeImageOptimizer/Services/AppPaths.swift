@@ -4,7 +4,7 @@ import Foundation
 ///
 /// SwiftUI版はmacOS専用のため、`bin/<os>` のOS分岐は持たない。
 /// `tools/<name>/bin/macos/<bin>` 固定で解決する。
-struct AppPaths: Sendable {
+nonisolated struct AppPaths: Sendable {
     /// テスト用に基準ディレクトリを差し替える。`nil` の場合は実環境を使う。
     var baseURL: URL?
 

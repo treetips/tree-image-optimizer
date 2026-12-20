@@ -9,14 +9,14 @@ struct ConvertSettingsView: View {
     @Environment(\.locale) private var locale
 
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     var body: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 8) {
                     ConvertModeTabBar(mode: $viewModel.mode, localize: t)
-                    HelpPopover(text: t("c.help.mode"))
+                    HelpPopover(text: t(.cHelpMode))
                 }
 
                 ModeDescriptionCallout(
@@ -26,33 +26,33 @@ struct ConvertSettingsView: View {
                 compressSection
             }
         } label: {
-            Text(t("c.group.settings")).appFont(.headline)
+            Text(t(.cGroupSettings)).appFont(.headline)
         }
     }
 
     private var upscaleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(t("c.group.upscale")).appFont(.headline)
+            Text(t(.cGroupUpscale)).appFont(.headline)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
-                    Text(t("c.label.engine")).appFont(.headline)
+                    Text(t(.cLabelEngine)).appFont(.headline)
                     HStack {
-                        Picker(t("c.label.engine"), selection: $viewModel.engine) {
+                        Picker(t(.cLabelEngine), selection: $viewModel.engine) {
                             ForEach(UpscaleEngine.allCases) { engine in
                                 Text(engine.displayName).appFont(.body).tag(engine)
                             }
                         }
                         .labelsHidden()
                         Spacer()
-                        HelpPopover(text: t("c.help.engine"))
+                        HelpPopover(text: t(.cHelpEngine))
                     }
                 }
                 if viewModel.mode == .fixed || viewModel.engine == .upscayl {
                     GridRow {
-                        Text(t("c.label.model")).appFont(.headline)
+                        Text(t(.cLabelModel)).appFont(.headline)
                         HStack {
                             Picker(
-                                t("c.label.model"),
+                                t(.cLabelModel),
                                 selection: Binding(
                                     get: { viewModel.settings.selectedModelID },
                                     set: { viewModel.selectModel(id: $0) }
@@ -66,39 +66,39 @@ struct ConvertSettingsView: View {
                             Spacer()
                             HelpPopover(
                                 text: viewModel.engine == .realCUGAN
-                                    ? t("c.help.realcuganModel") : t("c.help.model"))
+                                    ? t(.cHelpRealcuganModel) : t(.cHelpModel))
                         }
                     }
                 }
                 if viewModel.mode == .fixed {
                     GridRow {
-                        Text(t("c.label.scale")).appFont(.headline)
+                        Text(t(.cLabelScale)).appFont(.headline)
                         HStack {
                             Slider(value: $viewModel.scale, in: viewModel.settings.scaleRange, step: 1)
                                 .tint(SliderLoadLevel.scaleLevel(for: viewModel.scale).tint)
                             Text("\(Int(viewModel.scale))").appFont(.body).frame(width: 30)
                             Spacer()
-                            HelpPopover(text: t("c.help.scale"))
+                            HelpPopover(text: t(.cHelpScale))
                         }
                     }
                 } else {
                     GridRow {
-                        Text(t("c.label.targetSize")).appFont(.headline)
+                        Text(t(.cLabelTargetSize)).appFont(.headline)
                         HStack {
-                            Picker(t("c.label.targetSize"), selection: $viewModel.targetSize) {
+                            Picker(t(.cLabelTargetSize), selection: $viewModel.targetSize) {
                                 ForEach(TargetSize.allCases) { size in
                                     Text(size.label).appFont(.body).tag(size)
                                 }
                             }
                             .labelsHidden()
                             Spacer()
-                            HelpPopover(text: t("c.help.targetSize"))
+                            HelpPopover(text: t(.cHelpTargetSize))
                         }
                     }
                     if viewModel.engine == .realCUGAN {
                         GridRow {
                             Text("").appFont(.headline)
-                            Text(t("c.auto.realcuganModel"))
+                            Text(t(.cAutoRealcuganModel))
                                 .appFont(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -107,7 +107,7 @@ struct ConvertSettingsView: View {
                 if viewModel.engine == .realCUGAN && !viewModel.settings.realCuganAvailable {
                     GridRow {
                         Text("").appFont(.headline)
-                        Text(t("c.realcugan.unavailable"))
+                        Text(t(.cRealcuganUnavailable))
                             .appFont(.caption)
                             .foregroundStyle(.orange)
                     }
@@ -118,12 +118,12 @@ struct ConvertSettingsView: View {
 
     private var compressSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(t("c.group.compress")).appFont(.headline)
+            Text(t(.cGroupCompress)).appFont(.headline)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
-                    Text(t("c.label.format")).appFont(.headline)
+                    Text(t(.cLabelFormat)).appFont(.headline)
                     HStack {
-                        Picker(t("c.label.format"), selection: $viewModel.format) {
+                        Picker(t(.cLabelFormat), selection: $viewModel.format) {
                             Text("JPEG").appFont(.body).tag(OutputFormat.jpeg)
                             Text("PNG").appFont(.body).tag(OutputFormat.png)
                             Text("JPEG XL").appFont(.body).tag(OutputFormat.jpegXL)
@@ -132,59 +132,59 @@ struct ConvertSettingsView: View {
                         }
                         .labelsHidden()
                         Spacer()
-                        HelpPopover(text: t("c.help.format"))
+                        HelpPopover(text: t(.cHelpFormat))
                     }
                 }
                 if viewModel.mode == .fixed {
                     GridRow {
-                        Text(t("c.label.optimizeType")).appFont(.headline)
+                        Text(t(.cLabelOptimizeType)).appFont(.headline)
                         HStack {
-                            Picker(t("c.label.optimizeType"), selection: $viewModel.optimizeType) {
-                                Text(t("c.optimize.anime")).appFont(.body).tag(OptimizeType.anime)
-                                Text(t("c.optimize.photo")).appFont(.body).tag(OptimizeType.photo)
-                                Text(t("c.optimize.speed")).appFont(.body).tag(OptimizeType.speed)
-                                Text(t("c.optimize.quality")).appFont(.body).tag(OptimizeType.quality)
+                            Picker(t(.cLabelOptimizeType), selection: $viewModel.optimizeType) {
+                                Text(t(.cOptimizeAnime)).appFont(.body).tag(OptimizeType.anime)
+                                Text(t(.cOptimizePhoto)).appFont(.body).tag(OptimizeType.photo)
+                                Text(t(.cOptimizeSpeed)).appFont(.body).tag(OptimizeType.speed)
+                                Text(t(.cOptimizeQuality)).appFont(.body).tag(OptimizeType.quality)
                             }
                             .labelsHidden()
                             Spacer()
-                            HelpPopover(text: t("c.help.optimizeType"))
+                            HelpPopover(text: t(.cHelpOptimizeType))
                         }
                     }
                     GridRow {
-                        Text(t("c.label.quality")).appFont(.headline)
+                        Text(t(.cLabelQuality)).appFont(.headline)
                         HStack {
                             Slider(value: $viewModel.quality, in: 1...100, step: 1)
                                 .tint(SliderLoadLevel.qualityLevel(for: viewModel.quality).tint)
                             Text("\(Int(viewModel.quality))").appFont(.body).frame(width: 40)
                             Spacer()
-                            HelpPopover(text: t("c.help.format"))
+                            HelpPopover(text: t(.cHelpFormat))
                         }
                     }
                 } else {
                     GridRow {
-                        Text(t("c.label.contentType")).appFont(.headline)
+                        Text(t(.cLabelContentType)).appFont(.headline)
                         HStack {
-                            Picker(t("c.label.contentType"), selection: $viewModel.contentType) {
+                            Picker(t(.cLabelContentType), selection: $viewModel.contentType) {
                                 ForEach(ContentType.allCases) { contentType in
-                                    Text(t(contentType.l10nKey)).appFont(.body).tag(contentType)
+                                    Text(t(contentType.l10nResource)).appFont(.body).tag(contentType)
                                 }
                             }
                             .labelsHidden()
                             Spacer()
-                            HelpPopover(text: t("c.help.contentType"))
+                            HelpPopover(text: t(.cHelpContentType))
                         }
                     }
                     GridRow {
-                        Text(t("c.label.qualityPreset")).appFont(.headline)
+                        Text(t(.cLabelQualityPreset)).appFont(.headline)
                         HStack {
-                            Picker(t("c.label.qualityPreset"), selection: $viewModel.qualityPreset) {
+                            Picker(t(.cLabelQualityPreset), selection: $viewModel.qualityPreset) {
                                 ForEach(QualityPreset.allCases) { preset in
-                                    Text(t(preset.l10nKey)).appFont(.body).tag(preset)
+                                    Text(t(preset.l10nResource)).appFont(.body).tag(preset)
                                 }
                             }
                             .labelsHidden()
                             Spacer()
-                            HelpPopover(text: t("c.help.qualityPreset"))
+                            HelpPopover(text: t(.cHelpQualityPreset))
                         }
                     }
                 }
@@ -198,7 +198,7 @@ struct ConvertSettingsView: View {
 /// 未選択側も枠を常に描き、ガラスの上でもボタンだと分かるようにする。
 private struct ConvertModeTabBar: View {
     @Binding var mode: ConvertMode
-    let localize: (String) -> String
+    let localize: (LocalizedStringResource) -> String
 
     var body: some View {
         HStack(spacing: 8) {
@@ -212,7 +212,7 @@ private struct ConvertModeTabBar: View {
                     HStack(spacing: 6) {
                         Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                         Image(systemName: item.symbolName)
-                        Text(localize(item.l10nKey)).appFont(.body)
+                        Text(localize(item.l10nResource)).appFont(.body)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -247,7 +247,7 @@ private struct ConvertModeTabBar: View {
 private struct ModeDescriptionCallout: View {
     let mode: ConvertMode
     @Binding var isExpanded: Bool
-    let localize: (String) -> String
+    let localize: (LocalizedStringResource) -> String
 
     private var tint: Color {
         switch mode {
@@ -258,22 +258,22 @@ private struct ModeDescriptionCallout: View {
 
     var body: some View {
         CollapsibleCallout(
-            tint: tint, icon: mode.symbolName, title: localize(mode.l10nKey),
+            tint: tint, icon: mode.symbolName, title: localize(mode.l10nResource),
             isExpanded: $isExpanded,
-            expandedStateLabel: localize("c.callout.expanded"),
-            collapsedStateLabel: localize("c.callout.collapsed")
+            expandedStateLabel: localize(.cCalloutExpanded),
+            collapsedStateLabel: localize(.cCalloutCollapsed)
         ) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(localize(mode.summaryL10nKey))
+                Text(localize(mode.summaryResource))
                     .appFont(.callout)
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 detailRow(
                     icon: "checkmark.circle.fill", color: .green,
-                    text: "\(localize("c.mode.good")): \(localize(mode.strengthL10nKey))")
+                    text: "\(localize(.cModeGood)): \(localize(mode.strengthResource))")
                 detailRow(
                     icon: "exclamationmark.triangle.fill", color: .orange,
-                    text: "\(localize("c.mode.bad")): \(localize(mode.weaknessL10nKey))")
+                    text: "\(localize(.cModeBad)): \(localize(mode.weaknessResource))")
             }
         }
     }

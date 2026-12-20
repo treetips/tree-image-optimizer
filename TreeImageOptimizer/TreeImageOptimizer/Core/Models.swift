@@ -3,7 +3,7 @@ import Foundation
 // MARK: - MainTab
 
 /// 最上段タブの選択肢。変換系画面だけを並べ、設定とAboutはダイアログで開く。
-enum MainTab: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum MainTab: String, Hashable, Identifiable, CaseIterable {
     case convert
     case easyConvert
 
@@ -13,7 +13,7 @@ enum MainTab: String, Hashable, Identifiable, CaseIterable {
 // MARK: - Convert (UISpec mirrors docs/design/feature/convert.md)
 
 /// 対象ファイルの絞り込み条件。
-enum TargetFilter: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum TargetFilter: String, Hashable, Identifiable, CaseIterable {
     case oneDay
     case threeDays
     case sevenDays
@@ -24,7 +24,7 @@ enum TargetFilter: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 出力フォーマット。
-enum OutputFormat: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum OutputFormat: String, Hashable, Identifiable, CaseIterable {
     case jpeg
     case png
     case jpegXL
@@ -46,7 +46,7 @@ enum OutputFormat: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 最適化種別。
-enum OptimizeType: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum OptimizeType: String, Hashable, Identifiable, CaseIterable {
     case anime
     case photo
     case speed
@@ -60,7 +60,7 @@ enum OptimizeType: String, Hashable, Identifiable, CaseIterable {
 /// AVIFエンコーダの種別。
 /// Why not `String` で `"aom"` / `"svt"` を持つか: タイポが実行時まで検出されず、
 /// 値を見て別のパラメータ表を選ぶ分岐（`codec == "svt"`）が生まれていたため。
-enum AvifCodec: String, Hashable, Sendable, Equatable {
+nonisolated enum AvifCodec: String, Hashable, Sendable, Equatable {
     case aom
     case svt
 
@@ -76,7 +76,7 @@ enum AvifCodec: String, Hashable, Sendable, Equatable {
 /// AVIF のエンコーダ設定。
 /// codec と advanced を1つに持つことで、呼び出し側が codec の値を見て
 /// 別の表を引き直す分岐を書かずに済む。
-struct AvifParameters: Sendable, Equatable {
+nonisolated struct AvifParameters: Sendable, Equatable {
     var codec: AvifCodec
     var speed: Int
     var yuv: Int
@@ -94,7 +94,7 @@ struct AvifParameters: Sendable, Equatable {
 /// 最適化種別ごとの圧縮パラメータ。
 /// Why not 種別→値の辞書を項目ごとに持つか: 1種別を追加・変更するのに8〜11か所の
 /// 修正が必要で、表の対応が崩れても気づけなかったため、1テーブルに集約した。
-struct OptimizeTypeParameters: Sendable, Equatable {
+nonisolated struct OptimizeTypeParameters: Sendable, Equatable {
     var jpegQuality: Int
     var pngQuality: Int
     var jxlEffort: Int
@@ -108,7 +108,7 @@ struct OptimizeTypeParameters: Sendable, Equatable {
 /// Why not `QualityPreset` に計算プロパティを3本並べるか: プリセット間の対応
 /// （JPEG XL effort / AVIF speed / WebP method）が離れた場所に散らばり、
 /// 自動モードの1プリセットを調整するのに3か所を見比べる必要があったため。
-struct QualityPresetParameters: Sendable, Equatable {
+nonisolated struct QualityPresetParameters: Sendable, Equatable {
     var jxlEffort: Int
     /// AVIF の `--speed`。数値が大きいほど高速・低画質。
     var avifSpeed: Int
@@ -118,16 +118,16 @@ struct QualityPresetParameters: Sendable, Equatable {
 
 /// 変換モード。`fixed` は従来どおり全ファイル共通の設定で変換し、
 /// `auto` は画像ごとに目標解像度と圧縮品質を決める。
-enum ConvertMode: String, Hashable, Identifiable, CaseIterable, Sendable {
+nonisolated enum ConvertMode: String, Hashable, Identifiable, CaseIterable, Sendable {
     case fixed
     case auto
 
     var id: String { rawValue }
 
-    var l10nKey: String {
+    var l10nResource: LocalizedStringResource {
         switch self {
-        case .fixed: return "c.mode.fixed"
-        case .auto: return "c.mode.auto"
+        case .fixed: return .cModeFixed
+        case .auto: return .cModeAuto
         }
     }
 
@@ -138,32 +138,47 @@ enum ConvertMode: String, Hashable, Identifiable, CaseIterable, Sendable {
         }
     }
 
-    /// モードの概要・得意・不得意の文言キー。
-    var summaryL10nKey: String { "c.mode.\(rawValue).summary" }
-    var strengthL10nKey: String { "c.mode.\(rawValue).strength" }
-    var weaknessL10nKey: String { "c.mode.\(rawValue).weakness" }
+    /// モードの概要・得意・不得意の文言。
+    var summaryResource: LocalizedStringResource {
+        switch self {
+        case .fixed: return .cModeFixedSummary
+        case .auto: return .cModeAutoSummary
+        }
+    }
+    var strengthResource: LocalizedStringResource {
+        switch self {
+        case .fixed: return .cModeFixedStrength
+        case .auto: return .cModeAutoStrength
+        }
+    }
+    var weaknessResource: LocalizedStringResource {
+        switch self {
+        case .fixed: return .cModeFixedWeakness
+        case .auto: return .cModeAutoWeakness
+        }
+    }
 }
 
 /// 自動最適化のコンテンツ種別。色差サブサンプリングと
 /// エンコーダのプリセットを選ぶ。
-enum ContentType: String, Hashable, Identifiable, CaseIterable, Sendable {
+nonisolated enum ContentType: String, Hashable, Identifiable, CaseIterable, Sendable {
     case anime
     case photo
 
     var id: String { rawValue }
 
     /// 既存の最適化種別のラベルを流用する。
-    var l10nKey: String {
+    var l10nResource: LocalizedStringResource {
         switch self {
-        case .anime: return "c.optimize.anime"
-        case .photo: return "c.optimize.photo"
+        case .anime: return .cOptimizeAnime
+        case .photo: return .cOptimizePhoto
         }
     }
 }
 
 /// 自動最適化の目標解像度。長辺のpxで比較する。
 /// 一覧の解像度表記は16:9の参考値で、実際の出力は元画像のアスペクト比を保つ。
-enum TargetSize: String, Hashable, Identifiable, CaseIterable, Sendable {
+nonisolated enum TargetSize: String, Hashable, Identifiable, CaseIterable, Sendable {
     case twoK = "k2"
     case fourK = "k4"
     case fiveK = "k5"
@@ -191,7 +206,7 @@ enum TargetSize: String, Hashable, Identifiable, CaseIterable, Sendable {
 }
 
 /// 画質と処理速度のプリセット。品質値はBPPに応じて補正する。
-enum QualityPreset: String, Hashable, Identifiable, CaseIterable, Sendable {
+nonisolated enum QualityPreset: String, Hashable, Identifiable, CaseIterable, Sendable {
     case best
     case high
     case medium
@@ -199,12 +214,12 @@ enum QualityPreset: String, Hashable, Identifiable, CaseIterable, Sendable {
 
     var id: String { rawValue }
 
-    var l10nKey: String {
+    var l10nResource: LocalizedStringResource {
         switch self {
-        case .best: return "c.preset.best"
-        case .high: return "c.preset.high"
-        case .medium: return "c.preset.medium"
-        case .low: return "c.preset.low"
+        case .best: return .cPresetBest
+        case .high: return .cPresetHigh
+        case .medium: return .cPresetMedium
+        case .low: return .cPresetLow
         }
     }
 
@@ -239,7 +254,7 @@ enum QualityPreset: String, Hashable, Identifiable, CaseIterable, Sendable {
 }
 
 /// アップスケーラーのエンジン。`upscayl-bin` と `realcugan-ncnn-vulkan` の二択。
-enum UpscaleEngine: String, Hashable, Identifiable, CaseIterable, Sendable {
+nonisolated enum UpscaleEngine: String, Hashable, Identifiable, CaseIterable, Sendable {
     case upscayl
     case realCUGAN
 
@@ -264,14 +279,14 @@ enum UpscaleEngine: String, Hashable, Identifiable, CaseIterable, Sendable {
 
 /// アップスケールモデル選択肢。プルダウン表示用のタプル。
 /// Real-CUGANではフォルダ名+ファイル名のID（`models-se/up2x-conservative`）を持つ。
-struct UpscaleModelOption: Hashable, Identifiable {
+nonisolated struct UpscaleModelOption: Hashable, Identifiable {
     /// 設定JSONへ保存するID。upscaylはモデル名そのまま、Real-CUGANは `フォルダ/ファイル名`。
     let id: String
     var label: String
 }
 
 /// 外観モード。macOSの外観モードと同じくライト／ダーク／自動（システムに従う）。
-enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
     case auto
     case light
     case dark
@@ -280,7 +295,7 @@ enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 文字の大きさ。小さい／標準／大きい。
-enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
     case small
     case standard
     case large
@@ -289,7 +304,7 @@ enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 処理状態。表示文言はFlutter版と同一にする。
-enum ProcessStatus: String, Hashable, CaseIterable {
+nonisolated enum ProcessStatus: String, Hashable, CaseIterable {
     case waiting
     case running
     case success
@@ -299,17 +314,17 @@ enum ProcessStatus: String, Hashable, CaseIterable {
 
     func label(language: String) -> String {
         switch self {
-        case .waiting: return L10n.string("status.waitingIcon", language: language)
-        case .running: return L10n.string("status.runningIcon", language: language)
-        case .success: return L10n.string("status.successIcon", language: language)
-        case .failure: return L10n.string("status.failureIcon", language: language)
-        case .cancelled: return L10n.string("status.cancelledIcon", language: language)
+        case .waiting: return L10n.string(.statusWaitingIcon, language: language)
+        case .running: return L10n.string(.statusRunningIcon, language: language)
+        case .success: return L10n.string(.statusSuccessIcon, language: language)
+        case .failure: return L10n.string(.statusFailureIcon, language: language)
+        case .cancelled: return L10n.string(.statusCancelledIcon, language: language)
         }
     }
 }
 
 /// 進捗表の1行分（フェーズ2ではダミーデータのみ）。
-struct FileRow: Identifiable {
+nonisolated struct FileRow: Identifiable {
     let id = UUID()
     var fileName: String
     /// 変換対象ファイルのフルパス。Finder表示に使う。
@@ -324,7 +339,7 @@ struct FileRow: Identifiable {
 // MARK: - Settings (UISpec mirrors docs/design/feature/settings.md)
 
 /// サウンド選択肢。
-struct SoundOption: Identifiable, Hashable {
+nonisolated struct SoundOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
     var isBundled: Bool
@@ -332,23 +347,23 @@ struct SoundOption: Identifiable, Hashable {
     /// 同梱のみサンプルprefixを付ける。Flutter版と同一仕様。
     func label(language: String) -> String {
         if name == WallpaperSelection.noneName {
-            return L10n.string("s.none", language: language)
+            return L10n.string(.sNone, language: language)
         }
         if isBundled {
-            return String(format: L10n.string("sample.prefix", language: language), name)
+            return L10n.string(.samplePrefix(name), language: language)
         }
         return name
     }
 }
 
 /// 壁紙選択肢。サンプル同梱はしないため、表示名は常にファイル名。
-struct WallpaperOption: Identifiable, Hashable {
+nonisolated struct WallpaperOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
 
     func label(language: String) -> String {
         if name == WallpaperSelection.noneName {
-            return L10n.string("s.none", language: language)
+            return L10n.string(.sNone, language: language)
         }
         return name
     }

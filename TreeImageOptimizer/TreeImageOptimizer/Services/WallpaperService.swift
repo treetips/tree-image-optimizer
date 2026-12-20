@@ -1,14 +1,14 @@
 import Foundation
 
 /// 壁紙選択の特別な値。
-enum WallpaperSelection {
+nonisolated enum WallpaperSelection {
     /// プルダウン先頭の「背景無し」。画像を表示しない。
     static let noneName = "背景無し"
 }
 
 /// 背景画像フォルダの一覧取得と選択解決。
 /// 同梱サンプルは使わないため、対象は設定したフォルダ内のファイルだけにする。
-struct WallpaperService: Sendable {
+nonisolated struct WallpaperService: Sendable {
     /// 対応拡張子。変換済み圧縮形式(jxl/avif/webp)もそのまま背景画像に使える。
     /// ImageIOがネイティブでデコードするため。
     static let supportedExtensions = ["jpg", "jpeg", "png", "jxl", "avif", "webp"]

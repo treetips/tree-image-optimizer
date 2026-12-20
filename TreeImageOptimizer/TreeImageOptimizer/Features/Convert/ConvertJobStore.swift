@@ -201,9 +201,10 @@ final class ConvertJobStore {
             // 途中経過だけを「キャンセル」として残す。
             applyCancellation()
             recount()
-            resultMessage = String(
-                format: L10n.string("c.done.cancelled", language: language), successCount,
-                cancelledCount)
+            resultMessage = L10n.string(
+                .cDoneCancelled(
+                    successCount,
+                    cancelledCount), language: language)
             return
         }
         recount()
@@ -212,10 +213,9 @@ final class ConvertJobStore {
         // 未処理行が残ったまま成功通知（音・OS通知）を出すと実態と食い違うため。
         let allSuccess = failureCount == 0 && successCount > 0 && successCount == rows.count
         if allSuccess {
-            resultMessage = String(format: L10n.string("c.done.success", language: language), successCount)
+            resultMessage = L10n.string(.cDoneSuccess(successCount), language: language)
         } else {
-            resultMessage = String(
-                format: L10n.string("c.done.mixed", language: language), successCount, failureCount)
+            resultMessage = L10n.string(.cDoneMixed(successCount, failureCount), language: language)
         }
         await completionService.complete(
             allSuccess: allSuccess, language: language, notify: true)

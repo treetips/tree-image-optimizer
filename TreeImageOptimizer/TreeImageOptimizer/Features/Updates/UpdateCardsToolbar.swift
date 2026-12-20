@@ -62,7 +62,7 @@ extension UpdateCardsToolbar {
         ) {
             HStack(spacing: 8) {
                 statusIcon(availability.systemImage, color: .blue)
-                statusText(t(availability.labelKey))
+                statusText(t(availability.labelResource))
                 actionButton(
                     title: availableActionTitle(availability),
                     tint: .blue,
@@ -85,7 +85,7 @@ extension UpdateCardsToolbar {
         ) {
             HStack(spacing: 8) {
                 circularProgress(fraction: nil, tint: .primary)
-                statusText(t("nav.checkingUpdates"))
+                statusText(t(.navCheckingUpdates))
             }
         }
     }
@@ -132,9 +132,9 @@ extension UpdateCardsToolbar {
         ) {
             HStack(spacing: 8) {
                 statusIcon("checkmark.circle.fill", color: .green)
-                statusText(t("nav.updateReady"))
+                statusText(t(.navUpdateReady))
                 actionButton(
-                    title: updateCheck.isRestarting ? t("a.restarting") : t("nav.restart"),
+                    title: updateCheck.isRestarting ? t(.aRestarting) : t(.navRestart),
                     tint: .green,
                     foregroundColor: .green,
                     enabled: !updateCheck.isRestarting
@@ -156,9 +156,9 @@ extension UpdateCardsToolbar {
         ) {
             HStack(spacing: 8) {
                 statusIcon("exclamationmark.triangle.fill", color: .red)
-                statusText(t("nav.installFailed"))
+                statusText(t(.navInstallFailed))
                 actionButton(
-                    title: t("nav.retry"),
+                    title: t(.navRetry),
                     tint: .red,
                     foregroundColor: .red,
                     enabled: updatesEnabled
@@ -182,7 +182,7 @@ extension UpdateCardsToolbar {
         ) {
             HStack(spacing: 8) {
                 statusIcon("checkmark.circle.fill", color: .green)
-                statusText(t("nav.updateNone"))
+                statusText(t(.navUpdateNone))
                 closeButton()
             }
         }
@@ -292,7 +292,7 @@ extension UpdateCardsToolbar {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(t("a.close")))
+        .accessibilityLabel(Text(t(.aClose)))
     }
 
     private func circularProgress(fraction: Double?, tint: Color) -> some View {
@@ -315,29 +315,29 @@ extension UpdateCardsToolbar {
     }
     private func availableActionTitle(_ availability: UpdateAvailability) -> String {
         if case .tools = availability {
-            return t("a.install")
+            return t(.aInstall)
         }
-        return t("nav.download")
+        return t(.navDownload)
     }
     private func installingDetail(_ progress: UpdateInstallProgress) -> String {
         switch progress.phase {
         case .downloading:
-            return t("nav.downloading")
+            return t(.navDownloading)
         case .verifying:
-            return t("nav.verifying")
+            return t(.navVerifying)
         case .extracting:
-            return t("nav.extracting")
+            return t(.navExtracting)
         case .installing:
-            return t("nav.preparingUpdate")
+            return t(.navPreparingUpdate)
         }
     }
 
     private func toolsInstallingText(_ progress: ToolsUpdateProgress) -> String {
-        guard !progress.label.isEmpty else { return t("nav.installing") }
-        return "\(t("nav.installing")) \(progress.label)"
+        guard !progress.label.isEmpty else { return t(.navInstalling) }
+        return "\(t(.navInstalling)) \(progress.label)"
     }
 
-    private func t(_ key: String) -> String {
+    private func t(_ key: LocalizedStringResource) -> String {
         L10n.string(key, language: language)
     }
 

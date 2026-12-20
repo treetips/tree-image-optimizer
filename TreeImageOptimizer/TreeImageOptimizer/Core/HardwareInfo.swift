@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// ハードウェアのコア構成を取得する。
-enum HardwareInfo {
+nonisolated enum HardwareInfo {
     /// 高性能コア（Pコア）の論理CPU数。
     /// Apple Siliconでは `hw.perflevel0.logicalcpu` を返し、Intelや取得失敗時は
     /// 全論理コア数へフォールバックする。

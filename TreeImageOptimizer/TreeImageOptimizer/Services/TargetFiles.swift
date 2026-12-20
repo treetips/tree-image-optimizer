@@ -1,7 +1,7 @@
 import Foundation
 
 /// 対象ファイル選定。Flutter版 `ConvertRepository.getTargetFiles` に対応する。
-enum TargetFiles {
+nonisolated enum TargetFiles {
     /// 入力として受け付ける拡張子。**静止画のみ**。
     /// `gif` とアニメーション形式を含めない根拠: 外部アップスケーラ（`upscayl-bin` /
     /// `realcugan-ncnn-vulkan`）はアニメーションをマルチフレームとして扱わず、

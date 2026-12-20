@@ -25,7 +25,7 @@ struct SettingsView: View {
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     @State private var bgHexDraft = ""
     // 背景画像フォルダの入力ドラフト。確定（フォルダ選択・Enter）まで ViewModel へ反映しない。
@@ -112,22 +112,22 @@ struct SettingsView: View {
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
                             Toggle(isOn: $viewModel.showOsNotification) {
-                                Text(t("s.showNotification")).appFont(.body)
+                                Text(t(.sShowNotification)).appFont(.body)
                             }
-                            .help(t("s.help.showNotification"))
+                            .help(t(.sHelpShowNotification))
                             .gridCellColumns(2)
                         }
                         GridRow {
                             Toggle(isOn: $viewModel.playSound) {
-                                Text(t("s.playSound")).appFont(.body)
+                                Text(t(.sPlaySound)).appFont(.body)
                             }
-                            .help(t("s.help.playSound"))
+                            .help(t(.sHelpPlaySound))
                             .gridCellColumns(2)
                         }
                         GridRow {
-                            Text(t("s.successSoundFolder")).appFont(.body)
+                            Text(t(.sSuccessSoundFolder)).appFont(.body)
                             HStack {
-                                TextField(t("s.successSoundFolder"), text: $successFolderDraft)
+                                TextField(t(.sSuccessSoundFolder), text: $successFolderDraft)
                                     .appFont(.body)
                                     .textFieldStyle(.roundedBorder)
                                     .onSubmit {
@@ -136,16 +136,16 @@ struct SettingsView: View {
                                 Button {
                                     selectSoundFolder(success: true)
                                 } label: {
-                                    Text(t("c.folderButton")).appFont(.body)
+                                    Text(t(.cFolderButton)).appFont(.body)
                                 }
                                 Button {
                                     viewModel.reloadSuccessSounds()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.refreshWallpapers"))
+                                .help(t(.sRefreshWallpapers))
                                 Spacer()
-                                HelpPopover(text: t("s.successSoundFolderHelp"))
+                                HelpPopover(text: t(.sSuccessSoundFolderHelp))
                             }
                         }
                         .onAppear {
@@ -153,9 +153,9 @@ struct SettingsView: View {
                             viewModel.reloadSuccessSounds()
                         }
                         GridRow {
-                            Text(t("s.successSound")).appFont(.body)
+                            Text(t(.sSuccessSound)).appFont(.body)
                             HStack {
-                                Picker(t("s.successSound"), selection: $viewModel.successSound) {
+                                Picker(t(.sSuccessSound), selection: $viewModel.successSound) {
                                     ForEach(viewModel.successSounds) { option in
                                         Text(option.label(language: lang)).appFont(.body).tag(option.name)
                                     }
@@ -170,16 +170,16 @@ struct SettingsView: View {
                                 } label: {
                                     Image(systemName: "play.fill")
                                 }
-                                .help(t("s.help.playThis"))
+                                .help(t(.sHelpPlayThis))
                                 .disabled(viewModel.successSoundRandom)
                                 Spacer()
-                                HelpPopover(text: t("s.help.successSound"))
+                                HelpPopover(text: t(.sHelpSuccessSound))
                             }
                         }
                         GridRow {
-                            Text(t("s.errorSoundFolder")).appFont(.body)
+                            Text(t(.sErrorSoundFolder)).appFont(.body)
                             HStack {
-                                TextField(t("s.errorSoundFolder"), text: $errorFolderDraft)
+                                TextField(t(.sErrorSoundFolder), text: $errorFolderDraft)
                                     .appFont(.body)
                                     .textFieldStyle(.roundedBorder)
                                     .onSubmit {
@@ -188,16 +188,16 @@ struct SettingsView: View {
                                 Button {
                                     selectSoundFolder(success: false)
                                 } label: {
-                                    Text(t("c.folderButton")).appFont(.body)
+                                    Text(t(.cFolderButton)).appFont(.body)
                                 }
                                 Button {
                                     viewModel.reloadErrorSounds()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.refreshWallpapers"))
+                                .help(t(.sRefreshWallpapers))
                                 Spacer()
-                                HelpPopover(text: t("s.errorSoundFolderHelp"))
+                                HelpPopover(text: t(.sErrorSoundFolderHelp))
                             }
                         }
                         .onAppear {
@@ -205,9 +205,9 @@ struct SettingsView: View {
                             viewModel.reloadErrorSounds()
                         }
                         GridRow {
-                            Text(t("s.errorSound")).appFont(.body)
+                            Text(t(.sErrorSound)).appFont(.body)
                             HStack {
-                                Picker(t("s.errorSound"), selection: $viewModel.errorSound) {
+                                Picker(t(.sErrorSound), selection: $viewModel.errorSound) {
                                     ForEach(viewModel.errorSounds) { option in
                                         Text(option.label(language: lang)).appFont(.body).tag(option.name)
                                     }
@@ -222,16 +222,16 @@ struct SettingsView: View {
                                 } label: {
                                     Image(systemName: "play.fill")
                                 }
-                                .help(t("s.help.playThis"))
+                                .help(t(.sHelpPlayThis))
                                 .disabled(viewModel.errorSoundRandom)
                                 Spacer()
-                                HelpPopover(text: t("s.help.errorSound"))
+                                HelpPopover(text: t(.sHelpErrorSound))
                             }
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("s.group.action")).appFont(.headline)
+                    Text(t(.sGroupAction)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -241,7 +241,7 @@ struct SettingsView: View {
 
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
-                            Text(t("s.appearance")).appFont(.headline)
+                            Text(t(.sAppearance)).appFont(.headline)
                             HStack {
                                 ForEach(AppearanceMode.allCases) { mode in
                                     let selected = viewModel.appearance == mode.rawValue
@@ -273,20 +273,20 @@ struct SettingsView: View {
                             }
                         }
                         GridRow {
-                            Text(t("s.language")).appFont(.headline)
+                            Text(t(.sLanguage)).appFont(.headline)
                             HStack {
-                                Picker(t("s.language"), selection: $viewModel.language) {
-                                    Text(t("s.lang.auto")).appFont(.body).tag("")
-                                    Text(t("s.lang.ja")).appFont(.body).tag("ja-JP")
-                                    Text(t("s.lang.en")).appFont(.body).tag("en-US")
+                                Picker(t(.sLanguage), selection: $viewModel.language) {
+                                    Text(t(.sLangAuto)).appFont(.body).tag("")
+                                    Text(t(.sLangJa)).appFont(.body).tag("ja-JP")
+                                    Text(t(.sLangEn)).appFont(.body).tag("en-US")
                                 }
                                 .labelsHidden()
                                 Spacer()
-                                HelpPopover(text: t("s.help.language"))
+                                HelpPopover(text: t(.sHelpLanguage))
                             }
                         }
                         GridRow {
-                            Text(t("s.fontSize")).appFont(.headline)
+                            Text(t(.sFontSize)).appFont(.headline)
                             HStack {
                                 ForEach(FontSizeOption.allCases) { option in
                                     let selected = viewModel.fontSize == option.rawValue
@@ -318,9 +318,9 @@ struct SettingsView: View {
                             }
                         }
                         GridRow {
-                            Text(t("s.wallpaperFolder")).appFont(.headline)
+                            Text(t(.sWallpaperFolder)).appFont(.headline)
                             HStack {
-                                TextField(t("s.wallpaperFolder"), text: $wallpaperFolderDraft)
+                                TextField(t(.sWallpaperFolder), text: $wallpaperFolderDraft)
                                     .appFont(.body)
                                     .textFieldStyle(.roundedBorder)
                                     .onSubmit {
@@ -329,16 +329,16 @@ struct SettingsView: View {
                                 Button {
                                     selectWallpaperFolder()
                                 } label: {
-                                    Text(t("c.folderButton")).appFont(.body)
+                                    Text(t(.cFolderButton)).appFont(.body)
                                 }
                                 Button {
                                     viewModel.reloadWallpapers()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.refreshWallpapers"))
+                                .help(t(.sRefreshWallpapers))
                                 Spacer()
-                                HelpPopover(text: t("s.wallpaperFolderHelp"))
+                                HelpPopover(text: t(.sWallpaperFolderHelp))
                             }
                         }
                         .onAppear {
@@ -347,9 +347,9 @@ struct SettingsView: View {
                             viewModel.reloadWallpapers()
                         }
                         GridRow {
-                            Text(t("s.wallpaper")).appFont(.headline)
+                            Text(t(.sWallpaper)).appFont(.headline)
                             HStack {
-                                Picker(t("s.wallpaper"), selection: $viewModel.wallpaper) {
+                                Picker(t(.sWallpaper), selection: $viewModel.wallpaper) {
                                     ForEach(viewModel.wallpapers) { option in
                                         Text(wallpaperLabel(for: option)).appFont(.body).tag(option.name)
                                     }
@@ -357,7 +357,7 @@ struct SettingsView: View {
                                 .labelsHidden()
                                 .disabled(viewModel.wallpaperRandom)
                                 Spacer()
-                                HelpPopover(text: t("s.help.wallpaper"))
+                                HelpPopover(text: t(.sHelpWallpaper))
                             }
                         }
                         GridRow {
@@ -377,25 +377,25 @@ struct SettingsView: View {
                             }
                         }
                         GridRow {
-                            Text(t("s.opacity")).appFont(.headline)
+                            Text(t(.sOpacity)).appFont(.headline)
                             HStack {
                                 Slider(value: $viewModel.wallpaperOpacity, in: 0...1)
                                     .frame(maxWidth: .infinity)
                                 Text(String(format: "%.1f", viewModel.wallpaperOpacity)).appFont(.body)
                                     .frame(width: 32)
                                 Spacer()
-                                HelpPopover(text: t("s.help.opacity"))
+                                HelpPopover(text: t(.sHelpOpacity))
                             }
                         }
                         GridRow {
-                            Text(t("s.bgcolor")).appFont(.headline)
+                            Text(t(.sBgcolor)).appFont(.headline)
                             HStack {
                                 // 自動モードではシステム値を使うため編集不可にする。
                                 // タイトルはGridのラベル欄に表示するため、空にして重複を防ぐ。
                                 ColorPicker("", selection: backgroundColorBinding)
                                     .labelsHidden()
                                     .disabled(viewModel.appearance == AppearanceMode.auto.rawValue)
-                                    .accessibilityLabel(t("s.bgcolor"))
+                                    .accessibilityLabel(t(.sBgcolor))
                                 TextField("#FFFFFF", text: $bgHexDraft, onCommit: commitBgHex)
                                     .appFont(.body)
                                     .id(bgHexFieldID)
@@ -412,12 +412,12 @@ struct SettingsView: View {
                                     bgHexDraft = viewModel.wallpaperBackgroundColorHex
                                     bgHexInvalid = false
                                 } label: {
-                                    Text(t("s.reset")).appFont(.body)
+                                    Text(t(.sReset)).appFont(.body)
                                 }
-                                .help(t("s.resetHelp"))
+                                .help(t(.sResetHelp))
                                 .disabled(viewModel.appearance == AppearanceMode.auto.rawValue)
                                 Spacer()
-                                HelpPopover(text: t("s.help.bgcolor"))
+                                HelpPopover(text: t(.sHelpBgcolor))
                             }
                         }
                         .onAppear {
@@ -426,7 +426,7 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("s.group.basic")).appFont(.headline)
+                    Text(t(.sGroupBasic)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -438,16 +438,16 @@ struct SettingsView: View {
 extension SettingsView {
     private func wallpaperLabel(for option: WallpaperOption) -> String {
         if option.name == WallpaperSelection.noneName {
-            return t("s.none")
+            return t(.sNone)
         }
         return option.label(language: lang)
     }
 
     private func appearanceText(_ mode: AppearanceMode) -> String {
         switch mode {
-        case .auto: return t("s.appearance.auto")
-        case .light: return t("s.appearance.light")
-        case .dark: return t("s.appearance.dark")
+        case .auto: return t(.sAppearanceAuto)
+        case .light: return t(.sAppearanceLight)
+        case .dark: return t(.sAppearanceDark)
         }
     }
 
@@ -461,9 +461,9 @@ extension SettingsView {
 
     private func fontSizeText(_ option: FontSizeOption) -> String {
         switch option {
-        case .small: return t("s.fontSize.small")
-        case .standard: return t("s.fontSize.standard")
-        case .large: return t("s.fontSize.large")
+        case .small: return t(.sFontSizeSmall)
+        case .standard: return t(.sFontSizeStandard)
+        case .large: return t(.sFontSizeLarge)
         }
     }
 

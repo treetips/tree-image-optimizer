@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 /// 1ファイル分のエンコーダ設定。
 /// 固定モードは最適化種別から、自動モードはコンテンツ種別と画質プリセットから組み立てる。
-struct CompressionProfile: Sendable, Equatable {
+nonisolated struct CompressionProfile: Sendable, Equatable {
     /// JPEG XL の距離、AV1 / WebP の `-q` に使う品質。
     var quality: Int
     /// jpegoptim / pngoptim に渡す品質。
@@ -44,7 +44,7 @@ struct CompressionProfile: Sendable, Equatable {
     var avifAdvanced: [String] { avif.advanced }
 }
 
-extension OptimizeTypeParameters {
+nonisolated extension OptimizeTypeParameters {
     /// 1ファイル分のエンコーダ設定に落とし込む。
     /// JPEG / PNG の品質は最適化種別ごとの固定値だが、自動モードでは画質プリセットの
     /// 品質を使うため、両方を外から差し替えられるようにしている。
@@ -65,7 +65,7 @@ extension OptimizeTypeParameters {
 
 /// 画像圧縮実行。Flutter版 `CompressionService` に対応する。
 /// 最適化種別ごとのパラメータは `docs/design/feature/convert-flow/compression.md` 通り。
-struct CompressionService: Sendable {
+nonisolated struct CompressionService: Sendable {
     let runner: ProcessRunner
 
     init(runner: ProcessRunner = ProcessRunner()) {

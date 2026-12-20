@@ -3,7 +3,7 @@ import Foundation
 /// `SettingsStore` が読み込んだJSONの不正値を補正するための型変換・検証ヘルパー群。
 /// `resolveScreen` / `resolveBatch` / `resolveEasy` から使う。
 /// クラス本体の行数制限（type_body_length）を守るためextensionに分離する。
-extension SettingsStore {
+nonisolated extension SettingsStore {
     func boolValue(_ value: Any?, fallback: Bool, mark: () -> Void) -> Bool {
         if let value = value as? Bool { return value }
         mark()

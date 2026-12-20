@@ -3,7 +3,7 @@ import Foundation
 /// `SettingsStore` が読んだJSONを各設定型へ解決する。
 /// クラス本体の行数制限（file_length）を守るためextensionに分離する。
 /// `SettingsStoreValues.swift` の値検証ヘルパーを使う。
-extension SettingsStore {
+nonisolated extension SettingsStore {
     // MARK: - Resolve
 
     func resolveScreen(

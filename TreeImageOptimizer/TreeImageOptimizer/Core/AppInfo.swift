@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 /// ツールバージョン定数。
-enum AppInfo {
+nonisolated enum AppInfo {
     static let upscalBinVersion = "upscayl-bin-20251207-174704"
     static let realcuganVersion = "realcugan-ncnn-vulkan-20220728"
     static let jpegVersion = "v1.5.6"

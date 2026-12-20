@@ -201,7 +201,7 @@ final class SettingsViewModel {
     private let wallpaperService: WallpaperService
     private let notificationService: NotificationService
     private var audioPlayer: AVAudioPlayer?
-    private nonisolated(unsafe) var wallpaperShuffleTimer: Timer?
+    private var wallpaperShuffleTimer: Timer?
 
     init(
         store: SettingsStore? = nil, soundService: SoundService? = nil, wallpaperService: WallpaperService? = nil,
@@ -363,7 +363,7 @@ final class SettingsViewModel {
         play(name: errorSound, success: false)
     }
 
-    deinit {
+    isolated deinit {
         wallpaperShuffleTimer?.invalidate()
     }
 

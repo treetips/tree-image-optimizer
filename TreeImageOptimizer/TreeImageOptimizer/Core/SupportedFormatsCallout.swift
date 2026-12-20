@@ -5,7 +5,7 @@ import SwiftUI
 /// 表示する拡張子は `TargetFiles.supportedExtensions` を正とするため、対応形式を増やすと
 /// この表示も自動で追従する。
 struct SupportedFormatsCallout: View {
-    let localize: (String) -> String
+    let localize: (LocalizedStringResource) -> String
     /// 表示する拡張子。呼び出し側が入力として受け付ける形式を渡す。
     /// Why not 既定値で `TargetFiles` を参照するか: Core から Services への依存を作らないため。
     let extensions: [String]
@@ -20,17 +20,17 @@ struct SupportedFormatsCallout: View {
     var body: some View {
         if let expanded {
             CollapsibleCallout(
-                tint: tint, icon: symbol, title: localize("c.formats.title"),
+                tint: tint, icon: symbol, title: localize(.cFormatsTitle),
                 isExpanded: expanded,
-                expandedStateLabel: localize("c.callout.expanded"),
-                collapsedStateLabel: localize("c.callout.collapsed")
+                expandedStateLabel: localize(.cCalloutExpanded),
+                collapsedStateLabel: localize(.cCalloutCollapsed)
             ) {
                 details
             }
         } else {
             CalloutContainer(tint: tint) {
                 CalloutLayout(icon: symbol, tint: tint) {
-                    Text(localize("c.formats.title"))
+                    Text(localize(.cFormatsTitle))
                         .appFont(.headline)
                         .foregroundStyle(tint)
                 } content: {
@@ -42,7 +42,7 @@ struct SupportedFormatsCallout: View {
 
     /// 説明文と拡張子バッジ。開閉パネルと常時表示のどちらでも同じ内容を出す。
     @ViewBuilder private var details: some View {
-        Text(localize("c.formats.message"))
+        Text(localize(.cFormatsMessage))
             .appFont(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

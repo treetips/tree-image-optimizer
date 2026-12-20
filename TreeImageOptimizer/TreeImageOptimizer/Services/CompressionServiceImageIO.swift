@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 /// JPEG/PNG の ImageIO 生成と EXIF 引き継ぎ。
 /// `CompressionService` 本体の行数・ファイル行数の制限を守るため extension に分離する。
-extension CompressionService {
+nonisolated extension CompressionService {
     func compressJpeg(
         input: URL, output: URL, profile: CompressionProfile, paths: AppPaths, source: URL?
     ) async throws {

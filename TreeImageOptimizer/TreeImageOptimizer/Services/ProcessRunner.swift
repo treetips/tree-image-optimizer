@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// 外部コマンドの実行結果。
-struct ProcessResult: Sendable {
+nonisolated struct ProcessResult: Sendable {
     var exitCode: Int32
     var stdout: String
     var stderr: String
@@ -10,7 +10,7 @@ struct ProcessResult: Sendable {
 
 /// 実行中プロセスの共有状態。キャンセルは別スレッドから届くため、
 /// ロックで保護して「起動前」「起動後」のどちらで届いても取りこぼさない。
-private final class ProcessExecutionState: @unchecked Sendable {
+nonisolated private final class ProcessExecutionState: @unchecked Sendable {
     private let lock = NSLock()
     private var process: Process?
     private var started = false
@@ -65,7 +65,7 @@ private final class ProcessExecutionState: @unchecked Sendable {
 /// 外部コマンドを実行する。Flutter版 `ProcessService` に対応する。
 /// 終了コードが0以外の場合は `AppError.processFailed` を投げる。
 /// 実行中にタスクがキャンセルされたら子プロセスを終了し、`CancellationError` を投げる。
-struct ProcessRunner: Sendable {
+nonisolated struct ProcessRunner: Sendable {
     func run(
         _ executable: String,
         args: [String] = [],

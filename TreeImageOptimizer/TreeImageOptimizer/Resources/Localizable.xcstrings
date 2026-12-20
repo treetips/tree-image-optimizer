@@ -968,13 +968,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelled: %d succeeded, %d not finished"
+            "value" : "Cancelled: %lld succeeded, %lld not finished"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キャンセルしました：成功%d件・未完了%d件"
+            "value" : "キャンセルしました：成功%lld件・未完了%lld件"
           }
         }
       }
@@ -985,13 +985,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conversion complete: %d succeeded, %d failed"
+            "value" : "Conversion complete: %lld succeeded, %lld failed"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変換完了：成功%d件・失敗%d件"
+            "value" : "変換完了：成功%lld件・失敗%lld件"
           }
         }
       }
@@ -1002,13 +1002,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conversion complete: %d succeeded"
+            "value" : "Conversion complete: %lld succeeded"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変換完了：成功%d件"
+            "value" : "変換完了：成功%lld件"
           }
         }
       }
@@ -1320,6 +1320,7 @@
       }
     },
     "c.help.engine" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1421,6 +1422,7 @@
       }
     },
     "c.help.realcuganModel" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1488,6 +1490,7 @@
       }
     },
     "c.label.engine" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1810,6 +1813,7 @@
       }
     },
     "c.realcugan.unavailable" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {

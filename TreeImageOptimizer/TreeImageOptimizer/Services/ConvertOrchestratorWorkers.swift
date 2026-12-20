@@ -1,7 +1,7 @@
 import Foundation
 
 /// 同一の倍率・縮小先でまとめたファイル群。バッチはこの単位をまたがない。
-struct UpscaleGroup: Sendable {
+nonisolated struct UpscaleGroup: Sendable {
     /// 超解像の倍率。`nil` は超解像をかけない（リサイズのみ、またはそのまま）。
     var scale: Int?
     /// 出力の目標長辺。`nil` はリサイズしない。
@@ -12,13 +12,13 @@ struct UpscaleGroup: Sendable {
 }
 
 /// グループ分けのキー。倍率と縮小先が同じファイルだけを同じバッチにする。
-struct UpscaleGroupKey: Hashable, Sendable {
+nonisolated struct UpscaleGroupKey: Hashable, Sendable {
     var scale: Int?
     var resizeLongEdge: Int?
 }
 
 /// ワーカーが受け取る1バッチ分の処理。
-struct UpscaleBatch: Sendable {
+nonisolated struct UpscaleBatch: Sendable {
     var scale: Int?
     var resizeLongEdge: Int?
     var model: RealCUGANModel?
@@ -26,7 +26,7 @@ struct UpscaleBatch: Sendable {
 }
 
 /// アップスケールワーカーが共有する入力。
-struct UpscaleBatchContext: Sendable {
+nonisolated struct UpscaleBatchContext: Sendable {
     var files: [URL]
     var plans: [FilePlan]
     var config: ConvertConfig
@@ -37,7 +37,7 @@ struct UpscaleBatchContext: Sendable {
 }
 
 /// 圧縮ワーカーが共有する入力。
-struct CompressionContext: Sendable {
+nonisolated struct CompressionContext: Sendable {
     var config: ConvertConfig
     var encoderThreads: Int
     var outputDirectory: URL
@@ -46,7 +46,7 @@ struct CompressionContext: Sendable {
     var onOutcome: @Sendable (FileOutcome) async -> Void
 }
 
-extension ConvertOrchestrator {
+nonisolated extension ConvertOrchestrator {
 
     /// バッチを処理するアップスケールワーカー。1プロセスで複数ファイルを処理する。
     func upscaleWorker(scheduler: BatchScheduler, context: UpscaleBatchContext) async -> RunCounts {
@@ -380,13 +380,13 @@ extension ConvertOrchestrator {
     }
 }
 
-private struct PreparedBatchItem: Sendable {
+nonisolated private struct PreparedBatchItem: Sendable {
     var index: Int
     var file: URL
     var output: URL
 }
 
-struct RunCounts: Sendable {
+nonisolated struct RunCounts: Sendable {
     var success = 0
     var failure = 0
 

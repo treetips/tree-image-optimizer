@@ -3,7 +3,7 @@ import Foundation
 /// Real-CUGANモデル1件分。フォルダ名 と ファイル名（`up2x-conservative`）
 /// のペアで一意に決まる。`realcugan-ncnn-vulkan` は `-m` に渡すフォルダ名の
 /// 文字列からパディング量を決めるため、フォルダ名は上流配布物のまま維持する。
-struct RealCUGANModel: Hashable, Sendable {
+nonisolated struct RealCUGANModel: Hashable, Sendable {
     /// `models-se` / `models-pro` / `models-nose`。
     let folder: String
     /// `up2x-conservative` など拡張子を除いたファイル名。
@@ -74,7 +74,7 @@ struct RealCUGANModel: Hashable, Sendable {
 /// Real-CUGANモデルのカタログ。`tools/realcugan/models-*` 配下の
 /// `.param` と `.bin` のペア実在ファイルを走査して作る（Why not: 固定配列だと
 /// モデルファイルの欠損時に黒画像出力や失敗に至るため。欠損モデルは一覧から除外する）。
-enum RealCUGANModels {
+nonisolated enum RealCUGANModels {
     private static let defaultModel = RealCUGANModel(folder: "models-se", name: "up2x-conservative")
 
     /// 指定されたReal-CUGANのmodels基準ディレクトリ配下からモデル一覧を作る。
