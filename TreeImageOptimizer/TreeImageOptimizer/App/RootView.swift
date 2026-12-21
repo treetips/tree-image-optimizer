@@ -90,6 +90,13 @@ struct RootView: View {
             }
         }
         .toolbar {
+            #if DEBUG
+                // 開発ビルドと配布版を見分けられるように、ツールバー中央にバッジを表示する。
+                ToolbarItem(placement: .principal) {
+                    DevelopmentBadge(language: settings.language)
+                        .allowsHitTesting(false)
+                }
+            #endif
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
                     settingsDialog.open(.basic)
