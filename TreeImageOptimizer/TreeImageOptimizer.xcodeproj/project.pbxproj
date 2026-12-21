@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		E10000000000000000000001 /* TreeImageOptimizerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* TreeImageOptimizerApp.swift */; };
 		E10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* RootView.swift */; };
+		E70000000000000000000001 /* DevelopmentBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70000000000000000000001 /* DevelopmentBadge.swift */; };
 		E10000000000000000000010 /* ToolBootstrapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ToolBootstrapModel.swift */; };
 		E10000000000000000000011 /* MainNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* MainNavigation.swift */; };
 		E10000000000000000000012 /* EasyConvertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* EasyConvertView.swift */; };
@@ -104,6 +105,7 @@
 		D10000000000000000000001 /* TreeImageOptimizer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TreeImageOptimizer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F10000000000000000000001 /* TreeImageOptimizerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeImageOptimizerApp.swift; sourceTree = "<group>"; };
 		F10000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F70000000000000000000001 /* DevelopmentBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentBadge.swift; sourceTree = "<group>"; };
 		F60000000000000000000001 /* UpdateCardsToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCardsToolbar.swift; sourceTree = "<group>"; };
 		F60000000000000000000002 /* UpdateToolbarState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateToolbarState.swift; sourceTree = "<group>"; };
 		F4000000000000000000001C /* UpdateToolbarStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateToolbarStateTests.swift; sourceTree = "<group>"; };
@@ -302,6 +304,7 @@
 			children = (
 				F10000000000000000000001 /* TreeImageOptimizerApp.swift */,
 				F10000000000000000000002 /* RootView.swift */,
+				F70000000000000000000001 /* DevelopmentBadge.swift */,
 				F10000000000000000000010 /* ToolBootstrapModel.swift */,
 				F10000000000000000000011 /* MainNavigation.swift */,
 			);
@@ -531,6 +534,7 @@
 			files = (
 				E10000000000000000000001 /* TreeImageOptimizerApp.swift in Sources */,
 				E10000000000000000000002 /* RootView.swift in Sources */,
+				E70000000000000000000001 /* DevelopmentBadge.swift in Sources */,
 				E60000000000000000000001 /* UpdateCardsToolbar.swift in Sources */,
 				E60000000000000000000002 /* UpdateToolbarState.swift in Sources */,
 				E10000000000000000000010 /* ToolBootstrapModel.swift in Sources */,

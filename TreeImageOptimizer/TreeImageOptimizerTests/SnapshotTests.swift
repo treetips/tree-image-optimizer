@@ -154,6 +154,15 @@ struct SnapshotTests {
         }
     }
 
+    @Test("開発モードバッジ")
+    func developmentBadge() throws {
+        try render(name: "dev-badge.png", size: CGSize(width: 400, height: 160)) {
+            DevelopmentBadge(language: "ja")
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(24)
+        }
+    }
+
     @Test("設定ダイアログ（About）")
     func settingsDialogAbout() throws {
         let paths = tempPaths()
