@@ -457,7 +457,8 @@ extension RootView {
     /// シートはモーダルでダイアログ外を押しても閉じないため、背景のタップで閉じる形にする。
     private var settingsDialogOverlay: some View {
         ZStack {
-            Color.black.opacity(0.4)
+            // Why not 濃いスクリムにしないか: ガラス越しに背面のコンテンツが見えなくなるため、透け感を残せる濃さにする。
+            Color.black.opacity(0.25)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -481,12 +482,10 @@ extension RootView {
             .preferredColorScheme(appearanceScheme)
             .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
             .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
-            .background(Color(nsColor: .windowBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-            }
+            // Why not シート用修飾子にしないか: このダイアログはウィンドウ内オーバーレイであり、
+            // シート用のウィンドウ透明化を行うとメインウィンドウの背景・層が壊れるため。
+            // 二重枠を避けるため自前の塗り・クリップ・外枠線は外し、ガラス枠1枚にまとめる。
+            .liquidGlassOverlayCard(cornerRadius: 10, tintOpacity: 0.15)
             .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
             // onExitCommand はフォーカスのあるビューにしか届かず効かなかったため、
             // ウィンドウ全体のキーイベントを監視してEscで閉じる。

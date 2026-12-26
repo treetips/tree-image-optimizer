@@ -35,6 +35,7 @@
 		E30000000000000000000019 /* HelpPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000019 /* HelpPopover.swift */; };
 		E30000000000000000000020 /* SliderLoadLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000020 /* SliderLoadLevel.swift */; };
 		E30000000000000000000021 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000021 /* GlassCard.swift */; };
+		E300000000000000000000FF /* LiquidGlassDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F300000000000000000000FF /* LiquidGlassDialog.swift */; };
 		E30000000000000000000022 /* SettingsStoreValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000022 /* SettingsStoreValues.swift */; };
 		E30000000000000000000026 /* SettingsStoreResolve.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000026 /* SettingsStoreResolve.swift */; };
 		E30000000000000000000023 /* RealCUGANModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000023 /* RealCUGANModels.swift */; };
@@ -141,6 +142,7 @@
 		F30000000000000000000019 /* HelpPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpPopover.swift; sourceTree = "<group>"; };
 		F30000000000000000000020 /* SliderLoadLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderLoadLevel.swift; sourceTree = "<group>"; };
 		F30000000000000000000021 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
+		F300000000000000000000FF /* LiquidGlassDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassDialog.swift; sourceTree = "<group>"; };
 		F30000000000000000000022 /* SettingsStoreValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreValues.swift; sourceTree = "<group>"; };
 		F30000000000000000000026 /* SettingsStoreResolve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreResolve.swift; sourceTree = "<group>"; };
 		F30000000000000000000023 /* RealCUGANModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealCUGANModels.swift; sourceTree = "<group>"; };
@@ -324,6 +326,7 @@
 				F30000000000000000000019 /* HelpPopover.swift */,
 				F30000000000000000000020 /* SliderLoadLevel.swift */,
 				F30000000000000000000021 /* GlassCard.swift */,
+				F300000000000000000000FF /* LiquidGlassDialog.swift */,
 				F30000000000000000000025 /* HardwareInfo.swift */,
 				F3000000000000000000002B /* ConversionSettings.swift */,
 				F3000000000000000000002D /* ToolsInfo.swift */,
@@ -589,6 +592,7 @@
 				E30000000000000000000019 /* HelpPopover.swift in Sources */,
 				E30000000000000000000020 /* SliderLoadLevel.swift in Sources */,
 				E30000000000000000000021 /* GlassCard.swift in Sources */,
+				E300000000000000000000FF /* LiquidGlassDialog.swift in Sources */,
 				E30000000000000000000025 /* HardwareInfo.swift in Sources */,
 				E3000000000000000000002B /* ConversionSettings.swift in Sources */,
 				E3000000000000000000002D /* ToolsInfo.swift in Sources */,

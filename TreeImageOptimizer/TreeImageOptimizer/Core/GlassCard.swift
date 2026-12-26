@@ -25,6 +25,8 @@ struct GlassCard<Content: View, Label: View>: View {
     @ViewBuilder var content: () -> Content
     @ViewBuilder var label: () -> Label
 
+    @Environment(\.isGlassDialogContent) private var isGlassDialogContent
+
     init(tint: Color? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: @escaping () -> Label) {
         self.tint = tint
         self.content = content
@@ -36,13 +38,23 @@ struct GlassCard<Content: View, Label: View>: View {
         VStack(alignment: .leading, spacing: 6) {
             label()
                 .padding(.leading, 4)
-            VStack(alignment: .leading, spacing: 8) {
-                content()
-            }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(glass(), in: RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius))
+            cardBody
+        }
+    }
+
+    @ViewBuilder
+    private var cardBody: some View {
+        let inner = VStack(alignment: .leading, spacing: 8) {
+            content()
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if isGlassDialogContent {
+            // Why not ガラスのままにしないか: ガラス製ダイアログの内側でガラスが二重になり、背景が濁るため。
+            inner.glassDialogInnerCard()
+        } else {
+            inner.glassEffect(glass(), in: RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius))
         }
     }
 
