@@ -103,6 +103,22 @@ struct SnapshotTests {
         }
     }
 
+    @Test("設定ダイアログ内の設定内容（非ガラスの内側カード)")
+    func settingsGlassDialogInnerContent() throws {
+        let paths = tempPaths()
+        let settings = SettingsViewModel(
+            store: SettingsStore(paths: paths),
+            soundService: SoundService(paths: paths),
+            wallpaperService: WallpaperService()
+        )
+        try render(name: "settings-glass-dialog-inner-content.png", size: CGSize(width: 760, height: 620)) {
+            SettingsView(viewModel: settings, group: .basic).content
+                .environment(\.isGlassDialogContent, true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color(nsColor: .windowBackgroundColor))
+        }
+    }
+
     @Test("設定内容（About・ScrollViewなし)")
     func settingsAboutContent() throws {
         let paths = tempPaths()
