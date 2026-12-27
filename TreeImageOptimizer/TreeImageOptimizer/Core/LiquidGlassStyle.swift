@@ -197,6 +197,24 @@ extension View {
     }
 }
 
+/// ツールバーの余白をウィンドウのドラッグ領域にする表現。
+/// SwiftUI の WindowDragGesture はタイトルバー非表示のウィンドウで移動が始まらないため、
+/// AppKit の performDrag に任せる。
+struct WindowDragRepresentable: NSViewRepresentable {
+    func makeNSView(context: Context) -> WindowDragView {
+        WindowDragView()
+    }
+
+    func updateNSView(_ nsView: WindowDragView, context: Context) {}
+}
+
+/// ツールバーの余白をウィンドウのドラッグ領域にするビュー。
+final class WindowDragView: NSView {
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+
 /// メインウィンドウの背景とタイトルバーをガラス用に透過する。
 /// ガラス無効時は不透明ウィンドウと従来の背景色へ戻し、従来の見た目を維持する。
 struct GlassWindowConfigurator: NSViewRepresentable {
