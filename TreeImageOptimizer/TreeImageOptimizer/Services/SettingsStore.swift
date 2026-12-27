@@ -150,6 +150,17 @@ nonisolated struct ScreenSettings: Codable, Equatable {
     /// `wallpaperShuffleInterval` の別名 (互換用).
     var wallpaperShuffleIntervalMinutes: Int = 1
 
+    /// Liquid Glass を有効にするか。無効時は Material ベースの表示に落とす。
+    var glassEnabled: Bool = true
+    /// ガラスの厚み（0: thin, 1: regular, 2: thick, 3: clear）。
+    var glassStyleIndex: Int = 1
+    /// ダークモード時（または共通）のティント不透明度（0.0〜0.6）。
+    var glassTintOpacity: Double = 0.14
+    /// ライト／ダークでティント不透明度を分けるか。
+    var glassUseSeparateDarkTint: Bool = false
+    /// ライトモード時のティント不透明度（0.0〜0.6）。
+    var glassLightTintOpacity: Double = 0.10
+
     static func defaults() -> ScreenSettings {
         ScreenSettings(
             showOsNotification: false,
@@ -181,7 +192,12 @@ nonisolated struct ScreenSettings: Codable, Equatable {
             shuffleInterval: 1,
             shuffleMinutes: 1,
             wallpaperShuffleTime: 1,
-            wallpaperShuffleIntervalMinutes: 1
+            wallpaperShuffleIntervalMinutes: 1,
+            glassEnabled: true,
+            glassStyleIndex: 1,
+            glassTintOpacity: 0.14,
+            glassUseSeparateDarkTint: false,
+            glassLightTintOpacity: 0.10
         )
     }
 }

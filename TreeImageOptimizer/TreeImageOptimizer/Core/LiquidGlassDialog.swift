@@ -49,6 +49,7 @@ private struct GlassDialogFallbackBackdrop: NSViewRepresentable {
 private struct LiquidGlassOverlayCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let tintOpacity: Double
+    var configuration: LiquidGlassConfiguration?
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -58,7 +59,9 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
             content
             .clipShape(shape)
             .background {
-                if #available(macOS 26, *) {
+                if let configuration {
+                    ConfigurableGlassBackground(configuration: configuration, shape: shape)
+                } else if #available(macOS 26, *) {
                     // Why not 白や無色のティントにしないか: 明るい背景が透けたときに文字のコントラストが落ちるため。
                     Color.clear.glassEffect(
                         Glass.regular.tint(Color.black.opacity(tintOpacity)),
@@ -75,7 +78,13 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
 extension View {
     /// メインウィンドウ内のオーバーレイカードを Liquid Glass にする外枠。ウィンドウ設定は一切変更しない。
     /// 外周に余白や別枠線を付けず、ダイアログ本体の背景として適用する。
-    func liquidGlassOverlayCard(cornerRadius: CGFloat = 10, tintOpacity: Double = 0.15) -> some View {
-        modifier(LiquidGlassOverlayCardModifier(cornerRadius: cornerRadius, tintOpacity: tintOpacity))
+    func liquidGlassOverlayCard(
+        cornerRadius: CGFloat = 10,
+        tintOpacity: Double = 0.15,
+        configuration: LiquidGlassConfiguration? = nil
+    ) -> some View {
+        modifier(
+            LiquidGlassOverlayCardModifier(
+                cornerRadius: cornerRadius, tintOpacity: tintOpacity, configuration: configuration))
     }
 }

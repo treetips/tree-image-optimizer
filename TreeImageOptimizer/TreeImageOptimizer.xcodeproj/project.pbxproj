@@ -35,6 +35,7 @@
 		E30000000000000000000019 /* HelpPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000019 /* HelpPopover.swift */; };
 		E30000000000000000000020 /* SliderLoadLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000020 /* SliderLoadLevel.swift */; };
 		E30000000000000000000021 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000021 /* GlassCard.swift */; };
+		E30000000000000000000040 /* LiquidGlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000040 /* LiquidGlassStyle.swift */; };
 		E300000000000000000000FF /* LiquidGlassDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F300000000000000000000FF /* LiquidGlassDialog.swift */; };
 		E30000000000000000000022 /* SettingsStoreValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000022 /* SettingsStoreValues.swift */; };
 		E30000000000000000000026 /* SettingsStoreResolve.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000026 /* SettingsStoreResolve.swift */; };
@@ -55,6 +56,7 @@
 		E40000000000000000000009 /* AppThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000009 /* AppThemeTests.swift */; };
 		E40000000000000000000011 /* SliderLoadLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000011 /* SliderLoadLevelTests.swift */; };
 		E40000000000000000000012 /* GlassCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000012 /* GlassCardTests.swift */; };
+		E40000000000000000000020 /* LiquidGlassSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000020 /* LiquidGlassSettingsTests.swift */; };
 		E40000000000000000000013 /* ConvertJobStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000013 /* ConvertJobStoreTests.swift */; };
 		E40000000000000000000014 /* SettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000014 /* SettingsViewModelTests.swift */; };
 		E40000000000000000000015 /* ConvertViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000015 /* ConvertViewModelTests.swift */; };
@@ -142,6 +144,7 @@
 		F30000000000000000000019 /* HelpPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpPopover.swift; sourceTree = "<group>"; };
 		F30000000000000000000020 /* SliderLoadLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderLoadLevel.swift; sourceTree = "<group>"; };
 		F30000000000000000000021 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
+		F30000000000000000000040 /* LiquidGlassStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassStyle.swift; sourceTree = "<group>"; };
 		F300000000000000000000FF /* LiquidGlassDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassDialog.swift; sourceTree = "<group>"; };
 		F30000000000000000000022 /* SettingsStoreValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreValues.swift; sourceTree = "<group>"; };
 		F30000000000000000000026 /* SettingsStoreResolve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreResolve.swift; sourceTree = "<group>"; };
@@ -159,6 +162,7 @@
 		F40000000000000000000009 /* AppThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppThemeTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000011 /* SliderLoadLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderLoadLevelTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000012 /* GlassCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCardTests.swift; sourceTree = "<group>"; };
+		F40000000000000000000020 /* LiquidGlassSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassSettingsTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000013 /* ConvertJobStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertJobStoreTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000014 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		F40000000000000000000015 /* ConvertViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertViewModelTests.swift; sourceTree = "<group>"; };
@@ -259,6 +263,7 @@
 				F40000000000000000000011 /* SliderLoadLevelTests.swift */,
 				F40000000000000000000010 /* EasyConvertTests.swift */,
 				F40000000000000000000012 /* GlassCardTests.swift */,
+				F40000000000000000000020 /* LiquidGlassSettingsTests.swift */,
 				F40000000000000000000013 /* ConvertJobStoreTests.swift */,
 				F40000000000000000000014 /* SettingsViewModelTests.swift */,
 				F40000000000000000000015 /* ConvertViewModelTests.swift */,
@@ -326,6 +331,7 @@
 				F30000000000000000000019 /* HelpPopover.swift */,
 				F30000000000000000000020 /* SliderLoadLevel.swift */,
 				F30000000000000000000021 /* GlassCard.swift */,
+				F30000000000000000000040 /* LiquidGlassStyle.swift */,
 				F300000000000000000000FF /* LiquidGlassDialog.swift */,
 				F30000000000000000000025 /* HardwareInfo.swift */,
 				F3000000000000000000002B /* ConversionSettings.swift */,
@@ -520,6 +526,7 @@
 				E40000000000000000000011 /* SliderLoadLevelTests.swift in Sources */,
 				E40000000000000000000010 /* EasyConvertTests.swift in Sources */,
 				E40000000000000000000012 /* GlassCardTests.swift in Sources */,
+				E40000000000000000000020 /* LiquidGlassSettingsTests.swift in Sources */,
 				E40000000000000000000013 /* ConvertJobStoreTests.swift in Sources */,
 				E40000000000000000000014 /* SettingsViewModelTests.swift in Sources */,
 				E40000000000000000000015 /* ConvertViewModelTests.swift in Sources */,
@@ -592,6 +599,7 @@
 				E30000000000000000000019 /* HelpPopover.swift in Sources */,
 				E30000000000000000000020 /* SliderLoadLevel.swift in Sources */,
 				E30000000000000000000021 /* GlassCard.swift in Sources */,
+				E30000000000000000000040 /* LiquidGlassStyle.swift in Sources */,
 				E300000000000000000000FF /* LiquidGlassDialog.swift in Sources */,
 				E30000000000000000000025 /* HardwareInfo.swift in Sources */,
 				E3000000000000000000002B /* ConversionSettings.swift in Sources */,

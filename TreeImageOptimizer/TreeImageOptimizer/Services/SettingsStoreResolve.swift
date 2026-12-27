@@ -25,6 +25,7 @@ nonisolated extension SettingsStore {
         let shuffleInterval = intValue(
             shuffleIntervalRaw, min: 1, max: 1440, fallback: defaults.wallpaperShuffleInterval,
             mark: mark)
+        let glass = glassConfigurationValue(json, defaults: defaults, mark: mark)
         return ScreenSettings(
             showOsNotification: boolValue(
                 json["showOsNotification"], fallback: defaults.showOsNotification, mark: mark),
@@ -63,8 +64,45 @@ nonisolated extension SettingsStore {
             shuffleInterval: shuffleInterval,
             shuffleMinutes: shuffleInterval,
             wallpaperShuffleTime: shuffleInterval,
-            wallpaperShuffleIntervalMinutes: shuffleInterval
+            wallpaperShuffleIntervalMinutes: shuffleInterval,
+            glassEnabled: glass.glassEnabled,
+            glassStyleIndex: glass.glassStyleIndex,
+            glassTintOpacity: glass.glassTintOpacity,
+            glassUseSeparateDarkTint: glass.glassUseSeparateDarkTint,
+            glassLightTintOpacity: glass.glassLightTintOpacity
         )
+    }
+
+    /// Liquid Glass 関連の設定値を解決する。不正値・範囲外は補正して `mark` を呼ぶ。
+    private func glassConfigurationValue(
+        _ json: [String: Any], defaults: ScreenSettings, mark: () -> Void
+    ) -> LiquidGlassConfiguration {
+        LiquidGlassConfiguration(
+            glassEnabled: boolValue(json["glassEnabled"], fallback: defaults.glassEnabled, mark: mark),
+            glassStyleIndex: intValue(
+                json["glassStyleIndex"], min: 0, max: 3, fallback: defaults.glassStyleIndex, mark: mark),
+            glassTintOpacity: glassTintValue(
+                json["glassTintOpacity"], fallback: defaults.glassTintOpacity, mark: mark),
+            glassUseSeparateDarkTint: boolValue(
+                json["glassUseSeparateDarkTint"], fallback: defaults.glassUseSeparateDarkTint, mark: mark),
+            glassLightTintOpacity: glassTintValue(
+                json["glassLightTintOpacity"], fallback: defaults.glassLightTintOpacity, mark: mark)
+        )
+    }
+
+    /// ガラスのティント不透明度。非有限値や範囲外は 0.0〜0.6 に収める。
+    private func glassTintValue(_ value: Any?, fallback: Double, mark: () -> Void) -> Double {
+        if let number = value as? NSNumber, !(value is Bool), !number.doubleValue.isFinite {
+            mark()
+            return fallback
+        }
+        let resolved = doubleValue(value, min: 0.0, max: 0.6, fallback: fallback, mark: mark)
+        // 文字列 "nan" などは NSNumber を通らないため、変換後の有限性も確認する。
+        guard resolved.isFinite else {
+            mark()
+            return fallback
+        }
+        return resolved
     }
 
     /// フォルダパス。空文字は既定フォルダを表すため、欠落と空文字を区別せず既定の意味で扱う。

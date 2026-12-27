@@ -25,7 +25,12 @@
     "wallpaperOpacity": 1.0,
     "wallpaperBackgroundColor": "#1E1E1E",
     "wallpaperRandom": false,
-    "wallpaperShuffleInterval": 1
+    "wallpaperShuffleInterval": 1,
+    "glassEnabled": true,
+    "glassStyleIndex": 1,
+    "glassTintOpacity": 0.14,
+    "glassUseSeparateDarkTint": false,
+    "glassLightTintOpacity": 0.1
   },
   "batchConvert": {
     "targetFilter": "sevenDays",
@@ -92,3 +97,10 @@
 - アプリケーション起動時に `settings.json` が読み込まれ、設定値が復元されます。
 - 値が無い項目や範囲外・不正な値がある場合は初期値で補い、補正した内容で `settings.json` を書き換えます。
 - `settings.json` が無い・壊れている場合は、初期値でファイルを作成し直します。
+
+### Liquid Glass 関連キー
+
+- `glassEnabled`: Liquid Glass の有効／無効（既定は `true`）。欠落時は `true` で補います。
+- `glassStyleIndex`: ガラスの厚みプリセット（`0`: 薄い、`1`: 標準、`2`: 厚い、`3`: クリア、既定は `1`）。JSON読込時は0〜3へ丸め、画面からの不正な番号指定は既定の `1` に戻します。
+- `glassTintOpacity` / `glassLightTintOpacity`: ダーク時（共通時）／ライト時のティント不透明度。0.0〜0.6 に収め、非有限値や欠落時は既定値（`0.14` / `0.10`）へ戻します。
+- `glassUseSeparateDarkTint`: ライト／ダークでティントの濃さを分けるか（既定は `false`）。

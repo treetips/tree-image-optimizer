@@ -26,6 +26,7 @@ struct GlassCard<Content: View, Label: View>: View {
     @ViewBuilder var label: () -> Label
 
     @Environment(\.isGlassDialogContent) private var isGlassDialogContent
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     init(tint: Color? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: @escaping () -> Label) {
         self.tint = tint
@@ -50,11 +51,28 @@ struct GlassCard<Content: View, Label: View>: View {
         .padding(.vertical, 4)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        let shape = RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius, style: .continuous)
         if isGlassDialogContent {
             // Why not ガラスのままにしないか: ガラス製ダイアログの内側でガラスが二重になり、背景が濁るため。
             inner.glassDialogInnerCard()
+        } else if liquidGlassEnabled {
+            // 本体のガラス面から内側カードが浮き立つよう、白の薄いティントとスペキュラ縁を付ける。
+            inner
+                .glassEffect(glass(), in: shape)
+                .overlay {
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.30), Color.white.opacity(0.08), Color.white.opacity(0.18)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+                }
         } else {
-            inner.glassEffect(glass(), in: RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius))
+            inner
+                .background(shape.fill(.regularMaterial))
+                .overlay { shape.strokeBorder(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1) }
         }
     }
 
@@ -62,7 +80,7 @@ struct GlassCard<Content: View, Label: View>: View {
         if let tint {
             .regular.tint(tint).interactive()
         } else {
-            .regular.interactive()
+            .regular.tint(Color.white.opacity(0.07)).interactive()
         }
     }
 }

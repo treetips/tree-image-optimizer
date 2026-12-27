@@ -7,6 +7,7 @@ import SwiftUI
 struct ConvertSettingsView: View {
     @Bindable var viewModel: ConvertViewModel
     @Environment(\.locale) private var locale
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
     private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
@@ -43,6 +44,7 @@ struct ConvertSettingsView: View {
                             }
                         }
                         .labelsHidden()
+                        .nativeGlassDropdown(liquidGlassEnabled)
                         Spacer()
                         HelpPopover(text: t(.cHelpEngine))
                     }
@@ -63,6 +65,7 @@ struct ConvertSettingsView: View {
                                 }
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(
                                 text: viewModel.engine == .realCUGAN
@@ -91,6 +94,7 @@ struct ConvertSettingsView: View {
                                 }
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(text: t(.cHelpTargetSize))
                         }
@@ -131,6 +135,7 @@ struct ConvertSettingsView: View {
                             Text("WebP").appFont(.body).tag(OutputFormat.webp)
                         }
                         .labelsHidden()
+                        .nativeGlassDropdown(liquidGlassEnabled)
                         Spacer()
                         HelpPopover(text: t(.cHelpFormat))
                     }
@@ -146,6 +151,7 @@ struct ConvertSettingsView: View {
                                 Text(t(.cOptimizeQuality)).appFont(.body).tag(OptimizeType.quality)
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(text: t(.cHelpOptimizeType))
                         }
@@ -170,6 +176,7 @@ struct ConvertSettingsView: View {
                                 }
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(text: t(.cHelpContentType))
                         }
@@ -183,6 +190,7 @@ struct ConvertSettingsView: View {
                                 }
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(text: t(.cHelpQualityPreset))
                         }
@@ -199,6 +207,7 @@ struct ConvertSettingsView: View {
 private struct ConvertModeTabBar: View {
     @Binding var mode: ConvertMode
     let localize: (LocalizedStringResource) -> String
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     var body: some View {
         HStack(spacing: 8) {
@@ -217,23 +226,22 @@ private struct ConvertModeTabBar: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .frame(maxWidth: .infinity)
-                    // 壁紙が透けるガラス面上では透明だと文字が埋もれるため、タブ自体に不透明な面を敷く。
-                    // 選択中はテーマカラーをベタ塗りにして白文字で示す。黒背景では青文字だと埋もれるため。
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(
-                                selected ? Color.accentColor : Color.secondary.opacity(0.6),
-                                lineWidth: selected ? 2 : 1
-                            )
-                    )
+                    .modifier(TabChipGlassModifier(isActive: selected, nativeGlass: liquidGlassEnabled))
+                    .overlay {
+                        if !liquidGlassEnabled {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(
+                                    selected ? Color.accentColor : Color.secondary.opacity(0.6),
+                                    lineWidth: selected ? 2 : 1
+                                )
+                        }
+                    }
                     .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(selected ? Color.white : Color.primary)
+                .foregroundStyle(
+                    selected ? (liquidGlassEnabled ? Color.primary : Color.white) : Color.primary
+                )
                 .fontWeight(selected ? .semibold : .regular)
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
