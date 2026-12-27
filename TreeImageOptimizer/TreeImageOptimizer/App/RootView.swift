@@ -446,7 +446,9 @@ extension RootView {
                     .allowsHitTesting(false)
                     .padding(.leading, 8)
             #endif
-            Spacer(minLength: 0)
+            // ボタン類の間の余白だけをドラッグ領域にし、チップやピルのクリックを奪わない。
+            WindowDragRepresentable()
+                .frame(maxWidth: .infinity, maxHeight: 24)
             UpdateCardsToolbar(
                 updateCheck: updateCheck,
                 toolsUpdate: toolsUpdate,
@@ -478,10 +480,9 @@ extension RootView {
         .background {
             if settings.glassEnabled {
                 // ガラス面は外側 VStack に1枚だけ敷いてあるためここは透明にして継ぎ目を出さない。
-                // タイトルバーを隠しているため、ボタン以外の余白ではドラッグでウィンドウを移動できるようにする。
+                // ドラッグは余白に置いた AppKit ビューが受けるため、背景はクリックを受けない。
                 Color.clear
-                    .contentShape(Rectangle())
-                    .gesture(WindowDragGesture())
+                    .allowsHitTesting(false)
             } else {
                 backgroundColor
             }
