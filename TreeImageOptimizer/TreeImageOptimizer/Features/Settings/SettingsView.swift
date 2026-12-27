@@ -62,8 +62,9 @@ struct SettingsView: View {
             // IDを付け替えて再生成し、復元値を確実に表示する。
             bgHexFieldID = UUID()
         }
+        let stored = viewModel.wallpaperBackgroundColorHex
         bgHexLogger.info(
-            "bghex commit: input=\(input, privacy: .public) valid=\(valid) stored=\(viewModel.wallpaperBackgroundColorHex, privacy: .public)"
+            "bghex commit: input=\(input, privacy: .public) valid=\(valid) stored=\(stored, privacy: .public)"
         )
     }
 
@@ -102,7 +103,9 @@ struct SettingsView: View {
             content
         }
     }
+}
 
+extension SettingsView {
     /// ScrollViewの中身。スナップショット撮影でScrollViewを介さず直接描画できるよう切り出す。
     var content: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -138,12 +141,14 @@ struct SettingsView: View {
                                 } label: {
                                     Text(t(.cFolderButton)).appFont(.body)
                                 }
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Button {
                                     viewModel.reloadSuccessSounds()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
                                 .help(t(.sRefreshWallpapers))
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.sSuccessSoundFolderHelp))
                             }
@@ -171,6 +176,7 @@ struct SettingsView: View {
                                     Image(systemName: "play.fill")
                                 }
                                 .help(t(.sHelpPlayThis))
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 .disabled(viewModel.successSoundRandom)
                                 Spacer()
                                 HelpPopover(text: t(.sHelpSuccessSound))
@@ -190,12 +196,14 @@ struct SettingsView: View {
                                 } label: {
                                     Text(t(.cFolderButton)).appFont(.body)
                                 }
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Button {
                                     viewModel.reloadErrorSounds()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
                                 .help(t(.sRefreshWallpapers))
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.sErrorSoundFolderHelp))
                             }
@@ -223,6 +231,7 @@ struct SettingsView: View {
                                     Image(systemName: "play.fill")
                                 }
                                 .help(t(.sHelpPlayThis))
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 .disabled(viewModel.errorSoundRandom)
                                 Spacer()
                                 HelpPopover(text: t(.sHelpErrorSound))
@@ -281,6 +290,7 @@ struct SettingsView: View {
                                     Text(t(.sLangEn)).appFont(.body).tag("en-US")
                                 }
                                 .labelsHidden()
+                                .nativeGlassDropdown(viewModel.glassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.sHelpLanguage))
                             }
@@ -331,12 +341,14 @@ struct SettingsView: View {
                                 } label: {
                                     Text(t(.cFolderButton)).appFont(.body)
                                 }
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Button {
                                     viewModel.reloadWallpapers()
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
                                 .help(t(.sRefreshWallpapers))
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.sWallpaperFolderHelp))
                             }
@@ -416,6 +428,7 @@ struct SettingsView: View {
                                 }
                                 .help(t(.sResetHelp))
                                 .disabled(viewModel.appearance == AppearanceMode.auto.rawValue)
+                                .nativeGlassButton(viewModel.glassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.sHelpBgcolor))
                             }
@@ -429,13 +442,100 @@ struct SettingsView: View {
                     Text(t(.sGroupBasic)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
+
+                liquidGlassCard
             }
         }
         .padding()
     }
-}
 
-extension SettingsView {
+    /// Liquid Glass の有効化・厚み・ティント・ライトダーク別設定・リセットのカード。
+    private var liquidGlassCard: some View {
+        GlassCard {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
+                GridRow {
+                    Text(t(.sGlassEnabled)).appFont(.headline)
+                    HStack {
+                        Toggle(t(.sGlassEnabled), isOn: $viewModel.glassEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                        Spacer()
+                    }
+                }
+                Group {
+                    GridRow {
+                        Text(t(.sGlassStyle)).appFont(.headline)
+                        HStack {
+                            Picker(t(.sGlassStyle), selection: $viewModel.glassStyleIndex) {
+                                Text(t(.sGlassStyleThin)).tag(0)
+                                Text(t(.sGlassStyleRegular)).tag(1)
+                                Text(t(.sGlassStyleThick)).tag(2)
+                                Text(t(.sGlassStyleClear)).tag(3)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 340)
+                            Spacer()
+                        }
+                    }
+                    GridRow {
+                        Text(t(.sGlassTint)).appFont(.headline)
+                        HStack {
+                            Slider(value: $viewModel.glassTintOpacity, in: 0.0...0.6, step: 0.01)
+                                .frame(maxWidth: .infinity)
+                            Text(tintPercentText(viewModel.glassTintOpacity)).appFont(.body)
+                                .monospacedDigit()
+                                .frame(width: 44, alignment: .trailing)
+                            HelpPopover(text: t(.sGlassTintHelp))
+                            Spacer()
+                        }
+                    }
+                    GridRow {
+                        Text(t(.sGlassSeparateTint)).appFont(.headline)
+                        HStack {
+                            Toggle(t(.sGlassSeparateTint), isOn: $viewModel.glassUseSeparateDarkTint)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                            Spacer()
+                        }
+                    }
+                    if viewModel.glassUseSeparateDarkTint {
+                        GridRow {
+                            Text(t(.sGlassLightTint)).appFont(.headline)
+                            HStack {
+                                Slider(value: $viewModel.glassLightTintOpacity, in: 0.0...0.6, step: 0.01)
+                                    .frame(maxWidth: .infinity)
+                                Text(tintPercentText(viewModel.glassLightTintOpacity)).appFont(.body)
+                                    .monospacedDigit()
+                                    .frame(width: 44, alignment: .trailing)
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+                .disabled(!viewModel.glassEnabled)
+                GridRow {
+                    Text("")
+                    HStack {
+                        Spacer()
+                        Button(t(.sGlassReset)) {
+                            viewModel.resetLiquidGlassSettings()
+                        }
+                        .nativeGlassButton(viewModel.glassEnabled)
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        } label: {
+            Text(t(.sGlassGroup)).appFont(.headline)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func tintPercentText(_ value: Double) -> String {
+        "\(Int((value * 100).rounded()))%"
+    }
+
     private func wallpaperLabel(for option: WallpaperOption) -> String {
         if option.name == WallpaperSelection.noneName {
             return t(.sNone)
@@ -502,24 +602,24 @@ extension SettingsView {
     }
 
     private func parseHex(_ hex: String) -> Color? {
-        var h = hex.trimmingCharacters(in: .whitespaces)
-        if h.hasPrefix("#") { h.removeFirst() }
-        if h.count == 6 { h = "FF" + h }
-        guard h.count == 8, let v = UInt64(h, radix: 16) else { return nil }
+        var text = hex.trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        if text.count == 6 { text = "FF" + text }
+        guard text.count == 8, let value = UInt64(text, radix: 16) else { return nil }
         return Color(
-            red: Double((v >> 16) & 0xFF) / 255,
-            green: Double((v >> 8) & 0xFF) / 255,
-            blue: Double(v & 0xFF) / 255
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
         )
     }
 
     private func hexString(_ color: Color) -> String {
         let resolved = NSColor(color).usingColorSpace(.sRGB) ?? NSColor(color)
-        var r: CGFloat = 0
-        var g: CGFloat = 0
-        var b: CGFloat = 0
-        var a: CGFloat = 0
-        resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
-        return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return String(format: "#%02X%02X%02X", Int(red * 255), Int(green * 255), Int(blue * 255))
     }
 }

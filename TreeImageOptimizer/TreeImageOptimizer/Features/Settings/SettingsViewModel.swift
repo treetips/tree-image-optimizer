@@ -128,6 +128,33 @@ final class SettingsViewModel {
     var wallpaperBackgroundColorHex: String = "#1E1E1E" {
         didSet { save() }
     }
+    var glassEnabled: Bool = true {
+        didSet { save() }
+    }
+    var glassStyleIndex: Int = 1 {
+        didSet {
+            let clamped = LiquidGlassConfiguration.clampedStyleIndex(glassStyleIndex)
+            if clamped != glassStyleIndex { glassStyleIndex = clamped }
+            save()
+        }
+    }
+    var glassTintOpacity: Double = 0.14 {
+        didSet {
+            let clamped = LiquidGlassConfiguration.clampedTintOpacity(glassTintOpacity, fallback: 0.14)
+            if clamped != glassTintOpacity { glassTintOpacity = clamped }
+            save()
+        }
+    }
+    var glassUseSeparateDarkTint: Bool = false {
+        didSet { save() }
+    }
+    var glassLightTintOpacity: Double = 0.10 {
+        didSet {
+            let clamped = LiquidGlassConfiguration.clampedTintOpacity(glassLightTintOpacity, fallback: 0.10)
+            if clamped != glassLightTintOpacity { glassLightTintOpacity = clamped }
+            save()
+        }
+    }
 
     /// 外観モード別の背景色初期値。macOS標準のウインドウ背景色とする。
     /// ライト=#FFFFFF、ダーク=#1E1E1E、自動=システムに従う。
@@ -159,43 +186,6 @@ final class SettingsViewModel {
         (systemAppearanceName() ?? "").lowercased() == "dark"
     }
 
-    /// 外観モードが自動の場合、システム設定に合わせて背景色を更新する。
-    /// macOSの設定変更に追従するために呼ぶ。
-    func refreshAutoBackgroundColor() {
-        guard appearance == AppearanceMode.auto.rawValue else { return }
-        wallpaperBackgroundColorHex = Self.systemWallpaperBackgroundColorHex()
-    }
-
-    /// 外観モードを変更する。ユーザー設定の背景色をリセットし、
-    /// モード別の背景色初期値を設定する。
-    func setAppearance(_ value: String) {
-        appearance = value
-        wallpaperBackgroundColorHex = Self.defaultWallpaperBackgroundColorHex(for: value)
-    }
-
-    /// 実表示に使う背景色。自動モードでは保存値ではなく常にシステム値を使う。
-    /// 保存値が古いダーク値のままライト環境で表示される不整合を防ぐ。
-    var effectiveWallpaperBackgroundColorHex: String {
-        if appearance == AppearanceMode.auto.rawValue {
-            return Self.systemWallpaperBackgroundColorHex()
-        }
-        return wallpaperBackgroundColorHex
-    }
-
-    /// 背景色を初期値に戻す。
-    func resetWallpaperBackgroundColor() {
-        wallpaperBackgroundColorHex = Self.defaultWallpaperBackgroundColorHex(for: appearance)
-    }
-
-    /// 表示言語から適用するロケール。空文字は環境に従う。
-    var effectiveLocale: Locale {
-        switch language {
-        case "ja-JP": return Locale(identifier: "ja_JP")
-        case "en-US": return Locale(identifier: "en_US")
-        default: return Locale.autoupdatingCurrent
-        }
-    }
-
     private let store: SettingsStore
     private let soundService: SoundService
     private let wallpaperService: WallpaperService
@@ -225,36 +215,42 @@ final class SettingsViewModel {
 
     private func load() {
         guard let file = try? store.load(maxParallel: HardwareInfo.performanceCoreCount()) else { return }
-        let s = file.settings
-        showOsNotification = s.showOsNotification
-        playSound = s.playSound
-        language = s.language
-        appearance = s.appearance
-        fontSize = s.fontSize
-        wallpaperOpacity = s.wallpaperOpacity
-        wallpaperBackgroundColorHex = s.wallpaperBackgroundColor
+        let settings = file.settings
+        showOsNotification = settings.showOsNotification
+        playSound = settings.playSound
+        language = settings.language
+        appearance = settings.appearance
+        fontSize = settings.fontSize
+        wallpaperOpacity = settings.wallpaperOpacity
+        wallpaperBackgroundColorHex = settings.wallpaperBackgroundColor
         successSoundFolderPath =
-            s.successSoundFolderPath.isEmpty
-            ? soundService.defaultUserFolder(success: true).path : s.successSoundFolderPath
+            settings.successSoundFolderPath.isEmpty
+            ? soundService.defaultUserFolder(success: true).path : settings.successSoundFolderPath
         errorSoundFolderPath =
-            s.errorSoundFolderPath.isEmpty
-            ? soundService.defaultUserFolder(success: false).path : s.errorSoundFolderPath
+            settings.errorSoundFolderPath.isEmpty
+            ? soundService.defaultUserFolder(success: false).path : settings.errorSoundFolderPath
         let successReadable = reloadSuccessSounds()
         successSound = resolveLoadedSound(
-            stored: s.successSound, options: successSounds, folderReadable: successReadable)
+            stored: settings.successSound, options: successSounds, folderReadable: successReadable)
         let errorReadable = reloadErrorSounds()
-        errorSound = resolveLoadedSound(stored: s.errorSound, options: errorSounds, folderReadable: errorReadable)
-        successSoundRandom = s.successSoundRandom
-        errorSoundRandom = s.errorSoundRandom
+        errorSound = resolveLoadedSound(
+            stored: settings.errorSound, options: errorSounds, folderReadable: errorReadable)
+        successSoundRandom = settings.successSoundRandom
+        errorSoundRandom = settings.errorSoundRandom
         // フォルダを先に確定させてから一覧を作る（先頭は背景無し）。
         // 保存値が空ならOSの写真フォルダを初期値として確定する。
         wallpaperFolderPath =
-            s.wallpaperFolderPath.isEmpty ? WallpaperService.defaultFolderPath : s.wallpaperFolderPath
+            settings.wallpaperFolderPath.isEmpty ? WallpaperService.defaultFolderPath : settings.wallpaperFolderPath
         reloadWallpapers()
-        wallpaper = wallpaperService.resolveSelected(s.wallpaper, options: wallpapers)
+        wallpaper = wallpaperService.resolveSelected(settings.wallpaper, options: wallpapers)
         // シャッフル設定を復元する。wallpapers設定後に代入し、タイマーが候補を参照できるようにする。
-        wallpaperRandom = s.wallpaperRandom
-        wallpaperShuffleInterval = s.wallpaperShuffleInterval
+        wallpaperRandom = settings.wallpaperRandom
+        wallpaperShuffleInterval = settings.wallpaperShuffleInterval
+        glassEnabled = settings.glassEnabled
+        glassStyleIndex = settings.glassStyleIndex
+        glassTintOpacity = settings.glassTintOpacity
+        glassUseSeparateDarkTint = settings.glassUseSeparateDarkTint
+        glassLightTintOpacity = settings.glassLightTintOpacity
         // 保存値が一覧に無い場合の解決で「背景無し」が選ばれることはないため、
         // 不正値はサービス側フォールバックに任せる。
     }
@@ -292,6 +288,11 @@ final class SettingsViewModel {
         updated.settings.shuffleMinutes = wallpaperShuffleInterval
         updated.settings.wallpaperShuffleTime = wallpaperShuffleInterval
         updated.settings.wallpaperShuffleIntervalMinutes = wallpaperShuffleInterval
+        updated.settings.glassEnabled = glassEnabled
+        updated.settings.glassStyleIndex = glassStyleIndex
+        updated.settings.glassTintOpacity = glassTintOpacity
+        updated.settings.glassUseSeparateDarkTint = glassUseSeparateDarkTint
+        updated.settings.glassLightTintOpacity = glassLightTintOpacity
         try? store.save(updated)
     }
 
@@ -346,21 +347,6 @@ final class SettingsViewModel {
         let candidates = wallpapers.filter { $0.name != WallpaperSelection.noneName }
         guard let chosen = candidates.randomElement() else { return }
         wallpaper = chosen.name
-    }
-
-    /// Hex入力を検証し、正常値なら反映してtrueを返す。不正値なら保存せずfalseを返す。
-    func commitBackgroundHex(_ draft: String) -> Bool {
-        guard SettingsStore.isValidColor(draft) else { return false }
-        wallpaperBackgroundColorHex = draft
-        return true
-    }
-
-    func playSuccessSound() {
-        play(name: successSound, success: true)
-    }
-
-    func playErrorSound() {
-        play(name: errorSound, success: false)
     }
 
     isolated deinit {
@@ -440,4 +426,75 @@ extension SettingsViewModel {
         }
         return name
     }
+    /// 外観モードが自動の場合、システム設定に合わせて背景色を更新する。
+    /// macOSの設定変更に追従するために呼ぶ。
+    func refreshAutoBackgroundColor() {
+        guard appearance == AppearanceMode.auto.rawValue else { return }
+        wallpaperBackgroundColorHex = Self.systemWallpaperBackgroundColorHex()
+    }
+
+    /// 外観モードを変更する。ユーザー設定の背景色をリセットし、
+    /// モード別の背景色初期値を設定する。
+    func setAppearance(_ value: String) {
+        appearance = value
+        wallpaperBackgroundColorHex = Self.defaultWallpaperBackgroundColorHex(for: value)
+    }
+
+    /// 実表示に使う背景色。自動モードでは保存値ではなく常にシステム値を使う。
+    /// 保存値が古いダーク値のままライト環境で表示される不整合を防ぐ。
+    var effectiveWallpaperBackgroundColorHex: String {
+        if appearance == AppearanceMode.auto.rawValue {
+            return Self.systemWallpaperBackgroundColorHex()
+        }
+        return wallpaperBackgroundColorHex
+    }
+
+    /// 背景色を初期値に戻す。
+    func resetWallpaperBackgroundColor() {
+        wallpaperBackgroundColorHex = Self.defaultWallpaperBackgroundColorHex(for: appearance)
+    }
+
+    /// 表示言語から適用するロケール。空文字は環境に従う。
+    var effectiveLocale: Locale {
+        switch language {
+        case "ja-JP": return Locale(identifier: "ja_JP")
+        case "en-US": return Locale(identifier: "en_US")
+        default: return Locale.autoupdatingCurrent
+        }
+    }
+
+    /// 現在の Liquid Glass 設定値を値型にまとめたもの。
+    var liquidGlassConfiguration: LiquidGlassConfiguration {
+        LiquidGlassConfiguration(
+            glassEnabled: glassEnabled,
+            glassStyleIndex: glassStyleIndex,
+            glassTintOpacity: glassTintOpacity,
+            glassUseSeparateDarkTint: glassUseSeparateDarkTint,
+            glassLightTintOpacity: glassLightTintOpacity
+        )
+    }
+
+    /// Liquid Glass 関連の設定だけを既定値へ戻す。
+    func resetLiquidGlassSettings() {
+        glassEnabled = true
+        glassStyleIndex = 1
+        glassTintOpacity = 0.14
+        glassUseSeparateDarkTint = false
+        glassLightTintOpacity = 0.10
+    }
+    /// Hex入力を検証し、正常値なら反映してtrueを返す。不正値なら保存せずfalseを返す。
+    func commitBackgroundHex(_ draft: String) -> Bool {
+        guard SettingsStore.isValidColor(draft) else { return false }
+        wallpaperBackgroundColorHex = draft
+        return true
+    }
+
+    func playSuccessSound() {
+        play(name: successSound, success: true)
+    }
+
+    func playErrorSound() {
+        play(name: errorSound, success: false)
+    }
+
 }

@@ -33,7 +33,7 @@ struct TreeImageOptimizerApp: App {
             .frame(minWidth: 800, minHeight: 600)
         }
         .defaultSize(width: 900, height: 900)
-        .windowStyle(.automatic)
+        .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(after: .appInfo) {
                 Button(L10n.string(.menuCheckForUpdates, language: settings.language)) {

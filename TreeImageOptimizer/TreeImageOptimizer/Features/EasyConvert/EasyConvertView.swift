@@ -11,6 +11,7 @@ struct EasyConvertView: View {
     private let toolsReady: Bool
     @State private var isDropTargeted = false
     @Environment(\.locale) private var locale
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     init(jobStore: EasyConvertJobStore, toolsReady: Bool = true) {
         self.jobStore = jobStore
@@ -78,6 +79,7 @@ struct EasyConvertView: View {
                                     }
                                 }
                                 .labelsHidden()
+                                .nativeGlassDropdown(liquidGlassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.cHelpEngine))
                             }
@@ -97,6 +99,7 @@ struct EasyConvertView: View {
                                     }
                                 }
                                 .labelsHidden()
+                                .nativeGlassDropdown(liquidGlassEnabled)
                                 Spacer()
                                 HelpPopover(
                                     text: viewModel.engine == .realCUGAN
@@ -141,6 +144,7 @@ struct EasyConvertView: View {
                                     Text("WebP").appFont(.body).tag(OutputFormat.webp)
                                 }
                                 .labelsHidden()
+                                .nativeGlassDropdown(liquidGlassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.cHelpFormat))
                             }
@@ -155,6 +159,7 @@ struct EasyConvertView: View {
                                     Text(t(.cOptimizeQuality)).appFont(.body).tag(OptimizeType.quality)
                                 }
                                 .labelsHidden()
+                                .nativeGlassDropdown(liquidGlassEnabled)
                                 Spacer()
                                 HelpPopover(text: t(.cHelpOptimizeType))
                             }
@@ -184,6 +189,7 @@ struct EasyConvertView: View {
                         } label: {
                             Text(t(.cFolderButton)).appFont(.body)
                         }
+                        .nativeGlassButton(liquidGlassEnabled)
                         TextField(t(.cLabelOutputFolder), text: $viewModel.outputFolderPath)
                             .appFont(.body)
                             .overlay(

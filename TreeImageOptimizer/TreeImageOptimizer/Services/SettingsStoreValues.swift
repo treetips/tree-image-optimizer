@@ -58,7 +58,7 @@ nonisolated extension SettingsStore {
         } else if let value = value as? String {
             parsed = Double(value)
         }
-        guard let parsed else {
+        guard let parsed, parsed.isFinite else {
             mark()
             return fallback
         }
@@ -74,9 +74,9 @@ nonisolated extension SettingsStore {
     }
 
     static func isValidColor(_ hex: String) -> Bool {
-        var h = hex.trimmingCharacters(in: .whitespaces)
-        if h.hasPrefix("#") { h.removeFirst() }
-        guard h.count == 6 || h.count == 8 else { return false }
-        return UInt(h, radix: 16) != nil
+        var text = hex.trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        guard text.count == 6 || text.count == 8 else { return false }
+        return UInt(text, radix: 16) != nil
     }
 }

@@ -9,6 +9,7 @@ struct ConvertView: View {
     private let jobStore: ConvertJobStore
     private let toolsReady: Bool
     @Environment(\.locale) private var locale
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     init(jobStore: ConvertJobStore, toolsReady: Bool = true) {
         self.jobStore = jobStore
@@ -74,6 +75,7 @@ struct ConvertView: View {
                             } label: {
                                 Text(t(.cFolderButton)).appFont(.body)
                             }
+                            .nativeGlassButton(liquidGlassEnabled)
                             TextField(t(.cLabelOutputFolder), text: $viewModel.outputFolderPath)
                                 .appFont(.body)
                                 .overlay(
@@ -324,6 +326,7 @@ private struct ConvertInputCard: View {
     @Bindable var viewModel: ConvertViewModel
     let localize: (LocalizedStringResource) -> String
     let selectInputFolder: () -> Void
+    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
 
     private func t(_ key: LocalizedStringResource) -> String { localize(key) }
 
@@ -340,6 +343,7 @@ private struct ConvertInputCard: View {
                             } label: {
                                 Text(t(.cFolderButton)).appFont(.body)
                             }
+                            .nativeGlassButton(liquidGlassEnabled)
                             TextField(t(.cLabelTargetFolder), text: $viewModel.inputFolderPath)
                                 .appFont(.body)
                                 .overlay(
@@ -363,6 +367,7 @@ private struct ConvertInputCard: View {
                                 Text(t(.cFilterAll)).appFont(.body).tag(TargetFilter.all)
                             }
                             .labelsHidden()
+                            .nativeGlassDropdown(liquidGlassEnabled)
                             Spacer()
                             HelpPopover(text: t(.cHelpTargetFiles))
                         }
