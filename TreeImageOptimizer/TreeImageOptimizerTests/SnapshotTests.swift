@@ -89,6 +89,32 @@ struct SnapshotTests {
         }
     }
 
+    @Test("上段タブ（トラック・選択ピル）")
+    func headerTabTrack() throws {
+        let items = [
+            HeaderTabTrack.Item(
+                id: .convert, title: "一括画像変換", systemImage: "photo.badge.arrow.down",
+                isRunning: true, progress: 42, progressText: "42%"),
+            HeaderTabTrack.Item(
+                id: .easyConvert, title: "かんたん画像変換", systemImage: "wand.and.stars",
+                isRunning: false, progress: nil, progressText: nil)
+        ]
+        try render(name: "header-tab-track.png", size: CGSize(width: 900, height: 260)) {
+            VStack(alignment: .leading, spacing: 16) {
+                HeaderTabTrack(
+                    selection: .constant(.convert), items: items, glassEnabled: true, fontScale: 1)
+                HeaderTabTrack(
+                    selection: .constant(.easyConvert), items: items, glassEnabled: true, fontScale: 1)
+                HeaderTabTrack(
+                    selection: .constant(.easyConvert), items: items, glassEnabled: false, fontScale: 1)
+                HeaderTabTrack(
+                    selection: .constant(.convert), items: items, glassEnabled: false, fontScale: 1)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
     @Test("設定内容（基本設定・ScrollViewなし)")
     func settingsBasicContent() throws {
         let paths = tempPaths()

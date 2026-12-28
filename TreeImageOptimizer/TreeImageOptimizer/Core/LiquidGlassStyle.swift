@@ -148,30 +148,6 @@ struct ConfigurableGlassBackground<S: Shape>: View {
     }
 }
 
-/// タブの背景。OS標準の Liquid Glass または従来のベタ塗りを適用する。
-struct TabChipGlassModifier: ViewModifier {
-    var isActive: Bool
-    var nativeGlass: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if nativeGlass {
-            let glass: Glass =
-                isActive
-                ? Glass.regular.tint(Color.accentColor.opacity(0.22)).interactive()
-                : Glass.regular.interactive()
-            // Why not GlassEffectContainer に入れないか: 隣接するタブ同士のガラスが1つに結合して形が崩れるため。
-            content.glassEffect(glass, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        } else {
-            content
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(isActive ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
-                )
-        }
-    }
-}
-
 extension View {
     /// ボタンをOS標準の Liquid Glass スタイルにする。無効時は通常のボタンスタイルへ戻す。
     @ViewBuilder

@@ -202,50 +202,65 @@ struct ConvertSettingsView: View {
 }
 
 /// 固定最適化 / 自動最適化を切り替えるタブ。
-/// 設定画面の外観モードと同じく、選択中はテーマカラーの枠とラジオで示す。
-/// 未選択側も枠を常に描き、ガラスの上でもボタンだと分かるようにする。
+/// 上段タブと同じく1つの帯（トラック）にまとめ、選択中だけをテーマカラーの塗りピルで示す。
+/// 設定カードのガラスの上にガラスを重ねると濁るため、帯の面は薄い塗りだけにする。
 private struct ConvertModeTabBar: View {
     @Binding var mode: ConvertMode
     let localize: (LocalizedStringResource) -> String
-    @Environment(\.liquidGlassEnabled) private var liquidGlassEnabled
+
+    @State private var hoveredMode: ConvertMode?
+    @Namespace private var selectedPill
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 2) {
             ForEach(ConvertMode.allCases) { item in
-                let selected = mode == item
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) {
-                        mode = item
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                        Image(systemName: item.symbolName)
-                        Text(localize(item.l10nResource)).appFont(.body)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .frame(maxWidth: .infinity)
-                    .modifier(TabChipGlassModifier(isActive: selected, nativeGlass: liquidGlassEnabled))
-                    .overlay {
-                        if !liquidGlassEnabled {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(
-                                    selected ? Color.accentColor : Color.secondary.opacity(0.6),
-                                    lineWidth: selected ? 2 : 1
-                                )
-                        }
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(
-                    selected ? (liquidGlassEnabled ? Color.primary : Color.white) : Color.primary
-                )
-                .fontWeight(selected ? .semibold : .regular)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
+                tabButton(item)
             }
         }
+        .padding(2)
+        .background {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(0.06))
+        }
+        .animation(.snappy(duration: 0.2), value: mode)
+    }
+
+    private func tabButton(_ item: ConvertMode) -> some View {
+        let selected = mode == item
+        let hovering = hoveredMode == item
+        return Button {
+            mode = item
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: item.symbolName)
+                Text(localize(item.l10nResource)).appFont(.body)
+            }
+            .fontWeight(selected ? .semibold : .regular)
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.accentColor)
+                        .matchedGeometryEffect(id: "selectedModePill", in: selectedPill)
+                } else if hovering {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.primary.opacity(0.08))
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering in
+            if isHovering {
+                hoveredMode = item
+            } else if hoveredMode == item {
+                hoveredMode = nil
+            }
+        }
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
 
