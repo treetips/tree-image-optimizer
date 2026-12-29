@@ -9,6 +9,7 @@ struct TreeImageOptimizerApp: App {
     @State private var settings = SettingsViewModel()
     @State private var navigation = MainNavigation()
     @State private var settingsDialog = SettingsDialogState()
+    @State private var settingsWindow = SettingsWindowController()
     @State private var convertJobStore = ConvertJobStore()
     @State private var easyConvertJobStore = EasyConvertJobStore()
 
@@ -31,6 +32,27 @@ struct TreeImageOptimizerApp: App {
                 convertJobStore: convertJobStore, easyConvertJobStore: easyConvertJobStore
             )
             .frame(minWidth: 800, minHeight: 600)
+            // Why not init で束縛するか: init の @State は描画時に保持される実体と別になり、
+            // 開くハンドラが nil のままになるため、実体が確定した描画後に束縛する。
+            .onAppear {
+                // メニューとタイトルバーのどちらから開いても同じ状態・同じウィンドウを使う。
+                settingsWindow.bind(
+                    state: settingsDialog,
+                    title: { L10n.string(.menuSettings, language: settings.language) },
+                    content: {
+                        AnyView(
+                            SettingsWindowView(
+                                state: settingsDialog,
+                                settings: settings,
+                                controller: updateCheck,
+                                toolsUpdate: toolsUpdate,
+                                convertJobStore: convertJobStore,
+                                easyConvertJobStore: easyConvertJobStore
+                            )
+                        )
+                    }
+                )
+            }
         }
         .defaultSize(width: 900, height: 900)
         .windowStyle(.hiddenTitleBar)

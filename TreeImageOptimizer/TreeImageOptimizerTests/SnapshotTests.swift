@@ -196,6 +196,17 @@ struct SnapshotTests {
         }
     }
 
+    @Test("設定ウィンドウのツールバー")
+    func settingsWindowToolbar() throws {
+        try render(name: "settings-window-toolbar.png", size: CGSize(width: 760, height: 80)) {
+            VStack(spacing: 0) {
+                SettingsWindowToolbar(title: "設定", showsDragArea: false)
+                Divider()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
     @Test("開発モードバッジ")
     func developmentBadge() throws {
         try render(name: "dev-badge.png", size: CGSize(width: 400, height: 160)) {

@@ -27,8 +27,6 @@ struct RootView: View {
     @State private var outgoingWallpaper: OutgoingWallpaper?
     // 直前に背景画像の切替が起きた時刻。フェードの中断判定に使う。
     @State private var lastWallpaperChangeDate = Date.distantPast
-    // 設定ダイアログ表示中にEscを拾うローカル監視のトークン。表示終了時に解除する。
-    @State private var escapeKeyMonitor: Any?
 
     init(
         navigation: MainNavigation = MainNavigation(),
@@ -101,9 +99,6 @@ struct RootView: View {
                 }
             }
             .disabled(!bootstrap.isReady)
-            if settingsDialog.isPresented {
-                settingsDialogOverlay
-            }
             if !bootstrap.isReady {
                 bootstrapOverlay
             }
@@ -130,10 +125,14 @@ struct RootView: View {
             // 自動モード時はmacOS設定の変更に追従して背景色を更新する。
             settings.refreshAutoBackgroundColor()
         }
+        // 設定ウィンドウ表示中は同じアラートを設定ウィンドウ側で出すため、こちらは抑止する。
         .alert(
             Text(L10n.string(.aLatest, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
-            isPresented: $updateCheck.latestDialog
+            isPresented: Binding(
+                get: { !settingsDialog.isPresented && updateCheck.latestDialog },
+                set: { updateCheck.latestDialog = $0 }
+            )
         ) {
             Button {
             } label: {
@@ -148,7 +147,7 @@ struct RootView: View {
             Text(L10n.string(.aCheckFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { updateCheck.errorDialog != nil },
+                get: { !settingsDialog.isPresented && updateCheck.errorDialog != nil },
                 set: { if !$0 { updateCheck.errorDialog = nil } }
             )
         ) {
@@ -165,7 +164,7 @@ struct RootView: View {
             Text(L10n.string(.aRestartFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { updateCheck.restartErrorDialog != nil },
+                get: { !settingsDialog.isPresented && updateCheck.restartErrorDialog != nil },
                 set: { if !$0 { updateCheck.restartErrorDialog = nil } }
             )
         ) {
@@ -183,7 +182,7 @@ struct RootView: View {
             Text(L10n.string(.navInstallFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { toolsUpdate.errorDialog != nil },
+                get: { !settingsDialog.isPresented && toolsUpdate.errorDialog != nil },
                 set: { if !$0 { toolsUpdate.errorDialog = nil } }
             )
         ) {
@@ -508,75 +507,6 @@ extension RootView {
             .disabled(!bootstrap.isReady)
             .help(help)
         }
-    }
-
-    /// 設定ダイアログのオーバーレイ表示。
-    /// シートはモーダルでダイアログ外を押しても閉じないため、背景のタップで閉じる形にする。
-    private var settingsDialogOverlay: some View {
-        ZStack {
-            // Why not 濃いスクリムにしないか: ガラス越しに背面のコンテンツが見えなくなるため、透け感を残せる濃さにする。
-            Color.black.opacity(0.25)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    settingsDialog.close()
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(L10n.string(.aClose, language: settings.language)))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction {
-                    settingsDialog.close()
-                }
-
-            SettingsDialogView(
-                state: settingsDialog,
-                settings: settings,
-                controller: updateCheck,
-                toolsUpdate: toolsUpdate,
-                updatesEnabled: !convertJobStore.isRunning && !easyConvertJobStore.isRunning
-            )
-            .environment(\.locale, settings.effectiveLocale)
-            .preferredColorScheme(appearanceScheme)
-            .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
-            .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
-            // Why not シート用修飾子にしないか: このダイアログはウィンドウ内オーバーレイであり、
-            // シート用のウィンドウ透明化を行うとメインウィンドウの背景・層が壊れるため。
-            // 二重枠を避けるため自前の塗り・クリップ・外枠線は外し、ガラス枠1枚にまとめる。
-            .liquidGlassOverlayCard(
-                cornerRadius: 10,
-                tintOpacity: 0.15,
-                configuration: settings.liquidGlassConfiguration
-            )
-            .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
-            // onExitCommand はフォーカスのあるビューにしか届かず効かなかったため、
-            // ウィンドウ全体のキーイベントを監視してEscで閉じる。
-            .onAppear {
-                if let escapeKeyMonitor {
-                    NSEvent.removeMonitor(escapeKeyMonitor)
-                }
-                escapeKeyMonitor = NSEvent.addLocalMonitorForEvents(
-                    matching: .keyDown
-                ) { [updateCheck, toolsUpdate] event in
-                    // アラート表示中はそちらを優先し、Escを横取りしない。
-                    let alertVisible =
-                        updateCheck.errorDialog != nil || updateCheck.latestDialog
-                        || updateCheck.restartErrorDialog != nil || toolsUpdate.errorDialog != nil
-                    if event.keyCode == 53, !alertVisible {
-                        settingsDialog.close()
-                        return nil
-                    }
-                    return event
-                }
-            }
-            .onDisappear {
-                if let escapeKeyMonitor {
-                    NSEvent.removeMonitor(escapeKeyMonitor)
-                    self.escapeKeyMonitor = nil
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .transition(.opacity.combined(with: .scale(scale: 0.98)))
     }
 
     @ViewBuilder
