@@ -53,8 +53,8 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        // Why not シート用のウィンドウプローブを併用しないか: ウィンドウ内オーバーレイでは
-        // メインウィンドウ本体の不透明度・背景層の透明化・非表示化を行うと画面全体の描画が壊れるため。
+        // Why not シート用のウィンドウプローブを併用しないか: ダイアログ本体は独立した
+        // ウィンドウへ配置し、ウィンドウ自体の透明化は別のコンフィギュレータが担うため。
         return
             content
             .clipShape(shape)
@@ -76,7 +76,7 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
 }
 
 extension View {
-    /// メインウィンドウ内のオーバーレイカードを Liquid Glass にする外枠。ウィンドウ設定は一切変更しない。
+    /// 設定ウィンドウの本体を Liquid Glass にする外枠。ウィンドウ設定は一切変更しない。
     /// 外周に余白や別枠線を付けず、ダイアログ本体の背景として適用する。
     func liquidGlassOverlayCard(
         cornerRadius: CGFloat = 10,

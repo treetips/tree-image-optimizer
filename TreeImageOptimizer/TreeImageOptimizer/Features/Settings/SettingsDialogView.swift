@@ -19,18 +19,19 @@ enum SettingsDialogSection: String, CaseIterable, Identifiable {
 final class SettingsDialogState {
     var isPresented = false
     var section: SettingsDialogSection = .basic
+    /// 独立ウィンドウの開閉ハンドラ。App層で注入する。
+    var openWindow: ((SettingsDialogSection) -> Void)?
+    var closeWindow: (() -> Void)?
 
     func open(_ section: SettingsDialogSection) {
-        withAnimation(.easeInOut(duration: 0.2)) {
-            self.section = section
-            isPresented = true
-        }
+        self.section = section
+        isPresented = true
+        openWindow?(section)
     }
 
     func close() {
-        withAnimation(.easeInOut(duration: 0.2)) {
-            isPresented = false
-        }
+        isPresented = false
+        closeWindow?()
     }
 }
 
@@ -41,6 +42,8 @@ struct SettingsDialogView: View {
     let controller: UpdateCheckController
     let toolsUpdate: ToolsUpdateController
     let updatesEnabled: Bool
+    /// 独立ウィンドウで左サイドバー上部に置くツールバー。信号ボタンと同じ行になる。
+    var sidebarHeader: AnyView?
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
@@ -48,16 +51,23 @@ struct SettingsDialogView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(SettingsDialogSection.settingSections) { section in
-                    menuButton(section)
+            VStack(alignment: .leading, spacing: 0) {
+                if let sidebarHeader {
+                    sidebarHeader
                 }
-                Spacer(minLength: 0)
-                Divider().opacity(0.6)
-                menuButton(.about)
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(SettingsDialogSection.settingSections) { section in
+                        menuButton(section)
+                    }
+                    Spacer(minLength: 0)
+                    Divider().opacity(0.6)
+                    menuButton(.about)
+                }
+                .frame(width: 208)
+                .padding(12)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .frame(width: 208)
-            .padding(12)
+            .frame(width: 232)
             // Why not マテリアル塗りにしないか: ダイアログ外枠のガラスを隠し、背景の透け感が消えるため。
             .background(Color.primary.opacity(0.03))
 
@@ -68,10 +78,9 @@ struct SettingsDialogView: View {
         }
         // ダイアログ単体で描画するスナップショット時も内側カードが非ガラスになるよう、ここで指定する。
         .environment(\.isGlassDialogContent, true)
-        // 高さは固定し、セクション切替でダイアログが伸縮しないようにする。
+        // 最小サイズを確保しつつ独立ウィンドウのリサイズに追従させる。
         // 右コンテンツのスクロールは SettingsView / AboutView 側の ScrollView が担う。
-        .frame(width: 760, height: 540)
-        .fixedSize(horizontal: true, vertical: true)
+        .frame(minWidth: 760, minHeight: 540)
     }
 
     @ViewBuilder

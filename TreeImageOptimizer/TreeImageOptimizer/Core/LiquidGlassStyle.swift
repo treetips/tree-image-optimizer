@@ -174,8 +174,7 @@ extension View {
 }
 
 /// ツールバーの余白をウィンドウのドラッグ領域にする表現。
-/// SwiftUI の WindowDragGesture はタイトルバー非表示のウィンドウで移動が始まらないため、
-/// AppKit の performDrag に任せる。
+/// Why not SwiftUI の WindowDragGesture か: タイトルバー非表示のウィンドウで移動が始まらないため。
 struct WindowDragRepresentable: NSViewRepresentable {
     func makeNSView(context: Context) -> WindowDragView {
         WindowDragView()
@@ -185,13 +184,17 @@ struct WindowDragRepresentable: NSViewRepresentable {
 }
 
 /// ツールバーの余白をウィンドウのドラッグ領域にするビュー。
+/// Why not 自前で `setFrameOrigin` を毎イベント呼ぶか: SwiftUI の再レイアウトが
+/// イベントごとに走ってガクガクするため、AppKit のネイティブなウィンドウ移動に任せる。
 final class WindowDragView: NSView {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
     }
 }
 
-/// メインウィンドウの背景とタイトルバーをガラス用に透過する。
+/// ウィンドウの背景とタイトルバーをガラス用に透過する。
 /// ガラス無効時は不透明ウィンドウと従来の背景色へ戻し、従来の見た目を維持する。
 struct GlassWindowConfigurator: NSViewRepresentable {
     let glassEnabled: Bool
@@ -214,7 +217,7 @@ struct GlassWindowConfigurator: NSViewRepresentable {
     }
 
     private static func apply(to window: NSWindow, glassEnabled: Bool, fallbackColor: NSColor) {
-        // シート等の補助ウィンドウに適用するとレイアウトが崩れるためメインウィンドウのみ対象にする。
+        // シート等の補助ウィンドウに適用するとレイアウトが崩れるため通常ウィンドウのみ対象にする。
         guard !window.isSheet, !(window is NSPanel) else { return }
         if !window.styleMask.contains(.fullSizeContentView) {
             window.styleMask.insert(.fullSizeContentView)
