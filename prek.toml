@@ -25,8 +25,8 @@ args = ["fmt"]
 types = ["markdown"]
 
 # ステージ済みの差分に機密情報が含まれないか Betterleaks でチェックする。
-# ステージ差分の検査は Betterleaks v1 の `git --pre-commit --staged` が一括で行う
-# （v1 の公式 pre-commit 連携と同じ形式）。導入は `./setup.sh`（Brewfile 経由）。
+# 引数は v1 形式のまま渡し、tools/betterleaks.sh が v2 向けの走査形式に変換する
+# （v2 では --pre-commit / --staged が廃止されているため）。導入は `./setup.sh`（Brewfile 経由）。
 [[repos.hooks]]
 id = "betterleaks"
 name = "Betterleaks"
