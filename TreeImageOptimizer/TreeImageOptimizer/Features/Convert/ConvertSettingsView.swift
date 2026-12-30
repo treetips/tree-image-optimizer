@@ -202,7 +202,10 @@ struct ConvertSettingsView: View {
 }
 
 /// 固定最適化 / 自動最適化を切り替えるタブ。
-/// 上段タブと同じく1つの帯（トラック）にまとめ、選択中だけをテーマカラーの塗りピルで示す。
+/// 上段タブと同じくアクティビティモニタのセグメントコントロールに寄せ、
+/// カプセル型の帯（トラック）にまとめ、選択中だけを中立色のピルで示す。
+/// Why not アクセント色の塗りピルにするか: 標準のセグメントよりもボタンらしく見え、
+/// 上段タブと選択状態の見た目が揃わなくなるため。
 /// 設定カードのガラスの上にガラスを重ねると濁るため、帯の面は薄い塗りだけにする。
 private struct ConvertModeTabBar: View {
     @Binding var mode: ConvertMode
@@ -210,6 +213,7 @@ private struct ConvertModeTabBar: View {
 
     @State private var hoveredMode: ConvertMode?
     @Namespace private var selectedPill
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 2) {
@@ -217,12 +221,17 @@ private struct ConvertModeTabBar: View {
                 tabButton(item)
             }
         }
-        .padding(2)
+        .padding(3)
         .background {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(0.06))
+            Capsule().fill(Color.primary.opacity(0.08))
         }
         .animation(.snappy(duration: 0.2), value: mode)
+    }
+
+    /// 選択中ピルの中立色。上段タブと同じく、ダークではトラックより明るいグレー、
+    /// ライトでは白いピルとし、どちらも標準セグメントの見た目に合わせる。
+    private var selectedPillFill: Color {
+        colorScheme == .dark ? Color.white.opacity(0.20) : Color.white.opacity(0.85)
     }
 
     private func tabButton(_ item: ConvertMode) -> some View {
@@ -236,21 +245,22 @@ private struct ConvertModeTabBar: View {
                 Text(localize(item.l10nResource)).appFont(.body)
             }
             .fontWeight(selected ? .semibold : .regular)
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .foregroundStyle(selected ? Color.primary : Color.secondary)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 5)
             .frame(maxWidth: .infinity)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.accentColor)
+                    Capsule()
+                        .fill(selectedPillFill)
+                        .shadow(color: Color.black.opacity(0.18), radius: 2, y: 1)
                         .matchedGeometryEffect(id: "selectedModePill", in: selectedPill)
                 } else if hovering {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    Capsule()
                         .fill(Color.primary.opacity(0.08))
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { isHovering in
