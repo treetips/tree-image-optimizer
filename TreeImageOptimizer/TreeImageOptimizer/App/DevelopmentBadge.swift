@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 開発ビルドと配布版を見分けられるように、デバッグビルドではツールバー中央に表示するバッジ。
+/// 開発ビルドと配布版を見分けられるように、デバッグビルドではアプリ下部に浮かせるバッジ。
 /// ツールバーには言語環境が届かないため、表示言語を渡して明示的に解決する。
 struct DevelopmentBadge: View {
     let language: String
@@ -14,6 +14,7 @@ struct DevelopmentBadge: View {
                 .padding(.vertical, 3)
                 .background(Color.orange)
                 .clipShape(Capsule())
+                .shadow(color: Color.black.opacity(0.25), radius: 4, y: 2)
         #endif
     }
 }
